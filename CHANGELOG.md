@@ -4,11 +4,21 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+## [1.0.0] - 2026-11-30
+
+Entrega final del Trabajo Final. Cierre de la fase de Transición: los 108 casos de uso de los once subsistemas, verificados con las pruebas automáticas (cobertura de líneas del 89,1 %), la batería de punta a punta (254 de 254), las pruebas de rendimiento, usabilidad y seguridad, y un despliegue de prueba en un servidor limpio siguiendo el manual técnico.
+
 ### Agregado
 - `PresentacionSeeder`: datos para presentar el sistema completo sobre la demostración de la morosidad (solicitudes en cada estado, jornada de caja con cobros, anulación y cancelación anticipada, refinanciaciones, condonación, campaña con ofertas, régimen informativo, pre-registros y derechos del titular). La integración continua la carga sobre una base nueva.
+- Manual técnico de instalación, despliegue y operación (`docs/manual_tecnico.md`), validado por el despliegue de prueba en una máquina virtual con Ubuntu Server 24.04 (`docs/pruebas/despliegue_prueba.md`).
+- Capturas del manual de usuario v1.0.0 en la batería de punta a punta (`E2E_CAPTURAS=1`): modelo de contrato, cambio de contraseña, derechos del titular, consulta del CUIL, declaración PEP, tema oscuro, impresión formal, filtros de fechas y política de datos.
+
+### Cambiado
+- Reportes: «Imprimir o PDF» y «Exportar a Excel» con el mismo alto y alineados arriba; la ayuda del período va en una línea al pie del filtro.
 
 ### Corregido
 - La simulación cuya cuota supera la capacidad de pago del cliente se muestra como referencia, con el importe máximo que puede financiar, pero ya no se puede formalizar como solicitud (CU-21, CU-22, D-65).
+- Prueba de punta a punta R-070 actualizada a D-65: verificaba el registro de una solicitud sin capacidad de pago y, al correr en serie, salteaba en cascada otros 7 casos.
 
 ## [0.7.0] - 2026-11-24
 
@@ -470,7 +480,9 @@ Hito Fin de Elaboración: arquitectura ejecutable verificada (2.2.2 del document
 - La cobertura de RNF-15 se mide sobre el motor financiero; los servicios se miden con las pruebas de integración.
 - `inicializar.sh` detecta las excepciones de spark aunque termine con código 0 y mide la cobertura.
 
-[Sin publicar]: https://github.com/ivanthoux/sigccr/compare/v0.6.0...develop
+[Sin publicar]: https://github.com/ivanthoux/sigccr/compare/v1.0.0...develop
+[1.0.0]: https://github.com/ivanthoux/sigccr/compare/v0.7.0...v1.0.0
+[0.7.0]: https://github.com/ivanthoux/sigccr/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/ivanthoux/sigccr/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/ivanthoux/sigccr/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/ivanthoux/sigccr/compare/v0.3.0...v0.4.0
