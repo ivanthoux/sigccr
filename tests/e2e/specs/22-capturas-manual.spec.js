@@ -6,7 +6,7 @@ const path = require('node:path');
 const { test } = require('../lib/fixtures');
 const { valor, spark, cerrarBase } = require('../lib/sistema');
 const { clientes } = require('../lib/datos');
-const { demo, comoCliente, CLAVE_DEMO } = require('../lib/portal');
+const { demo, personas, comoCliente, CLAVE_DEMO } = require('../lib/portal');
 const { simular } = require('../lib/flujo');
 
 const DIR = path.join(__dirname, '..', 'capturas');
@@ -198,5 +198,74 @@ test('Portal del cliente', async ({ page, browser }) => {
   await foto(p, '111-preferencias', '/portal/perfil/preferencias');
   await p.setViewportSize({ width: 390, height: 844 });
   await foto(p, '112-portal-celular', '/portal/estado-cuenta', { completa: false });
+  await p.context().close();
+});
+
+// ---------------------------------------------------------------- novedades de la versión 1.0.0 (manual de usuario)
+test('Novedades de la versión 1.0.0 en el panel', async ({ comoUsuario }) => {
+  test.setTimeout(300_000);
+  const g = await comoUsuario('gerente');
+  await foto(g, '93-modelo-contrato', '/admin/parametros/contrato');
+  await foto(g, '99-cuenta-contrasena', '/admin/cuenta/contrasena', { completa: false });
+  await foto(g, '127-paginacion', '/admin/auditoria');
+  await foto(g, '98-filtros-fechas', '/admin/reportes/morosidad', { completa: false });
+  // impresión formal: la misma pantalla con los estilos de impresión
+  try {
+    await g.goto('/admin/reportes/cartera?generar=1');
+    await g.emulateMedia({ media: 'print' });
+    await foto(g, '97-impresion-formal', null);
+    await g.emulateMedia({ media: 'screen' });
+  } catch (e) {
+    console.log(`97-impresion-formal FALLÓ: ${e.message.split('\n')[0]}`);
+  }
+  // tema oscuro
+  await foto(g, '96-tema-oscuro', '/admin/tablero', { antes: async (p) => {
+    await p.locator('[data-cambiar-tema]').first().click().catch(() => {});
+    await p.waitForTimeout(400);
+  } });
+  // derechos del titular (CU-108): lo atiende el rol con el permiso; se prueba con cada rol hasta que abre
+  for (const rol of ['analista', 'gerente', 'admin']) {
+    const u = await comoUsuario(rol);
+    const r = await u.goto('/admin/derechos');
+    if (r && r.status() === 200) {
+      await foto(u, '120-derechos-panel', null);
+      await foto(u, '121-derecho-nuevo', '/admin/derechos/nueva');
+      const d = await id('SELECT MAX(id) FROM dbo.solicitudes_derechos');
+      if (d) await foto(u, '122-derecho-ver', `/admin/derechos/${d}`);
+      break;
+    }
+  }
+  // consulta de los datos del CUIL y declaración de persona expuesta (alta de cliente)
+  const a = await comoUsuario('analista');
+  try {
+    await a.goto('/admin/clientes/nuevo');
+    await a.locator('#cuit_cuil').fill(personas.sofia.cuil);
+    await a.locator('[data-padron]').click();
+    await a.locator('[data-padron-resultado]').filter({ hasText: /\w{3,}/ }).waitFor({ timeout: 15_000 }).catch(() => {});
+    await a.waitForTimeout(800);
+    await foto(a, '94-cliente-padron', null);
+    await a.locator('#pep-si').check().catch(() => {});
+    await foto(a, '95-cliente-pep', null);
+  } catch (e) {
+    console.log(`94-cliente-padron FALLÓ: ${e.message.split('\n')[0]}`);
+  }
+  await foto(a, '128-politica-datos', '/politica-de-datos');
+});
+
+test('Novedades de la versión 1.0.0 en el portal', async ({ browser }) => {
+  test.setTimeout(240_000);
+  let p;
+  try {
+    p = await comoCliente(browser, demo.franco.correoNuevo, CLAVE_DEMO);
+  } catch (e) {
+    console.log(`portal FALLÓ: ${e.message.split('\n')[0]}`);
+    return;
+  }
+  await foto(p, '124-portal-derechos', '/portal/derechos');
+  await foto(p, '125-portal-contrasena', '/portal/perfil/contrasena', { completa: false });
+  await foto(p, '126-portal-tema-oscuro', '/portal', { antes: async (pg) => {
+    await pg.locator('[data-cambiar-tema]').first().click().catch(() => {});
+    await pg.waitForTimeout(400);
+  } });
   await p.context().close();
 });
