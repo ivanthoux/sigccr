@@ -228,10 +228,24 @@ test('Novedades de la versión 1.0.0 en el panel', async ({ comoUsuario }) => {
     const u = await comoUsuario(rol);
     const r = await u.goto('/admin/derechos');
     if (r && r.status() === 200) {
-      await foto(u, '120-derechos-panel', null);
-      await foto(u, '121-derecho-nuevo', '/admin/derechos/nueva');
-      const d = await id('SELECT MAX(id) FROM dbo.solicitudes_derechos');
-      if (d) await foto(u, '122-derecho-ver', `/admin/derechos/${d}`);
+      try {
+        // se registra un pedido en la sucursal para que el listado y el detalle muestren datos
+        const cli = await id('SELECT TOP 1 id FROM dbo.clientes ORDER BY id');
+        await foto(u, '121-derecho-nuevo', `/admin/derechos/nueva?cliente=${cli}`, { antes: async (pg) => {
+          await pg.locator('#tipo').selectOption({ index: 2 });
+          await pg.locator('#detalle').fill('El cliente pide corregir su domicilio: se mudó y presenta una factura de servicio a su nombre.');
+        } });
+        await u.getByRole('button', { name: 'Registrar solicitud' }).click();
+        await u.waitForURL(/\/admin\/derechos\/\d+$/, { timeout: 15_000 });
+        await foto(u, '122-derecho-ver', null, { antes: async (pg) => {
+          await pg.locator('#respuesta').fill('Se actualizó el domicilio con la factura presentada. Puede verlo en Mi perfil del portal.').catch(() => {});
+        } });
+      } catch (e) {
+        console.log(`121-derecho-nuevo FALLÓ: ${e.message.split('\n')[0]}`);
+      }
+      await foto(u, '120-derechos-panel', '/admin/derechos', { antes: async (pg) => {
+        await pg.locator('#estado, select[name="estado"]').first().selectOption({ index: 0 }).catch(() => {});
+      } });
       break;
     }
   }
