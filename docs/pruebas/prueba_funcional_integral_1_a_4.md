@@ -189,7 +189,7 @@ Para cada cliente: simular $ 500.000 en 12 cuotas en «Motos», registrar y veri
 | R-067 | Excluyente | Hernán Ojeda (C-08). | Desfavorable por la situación 5 vigente (RN-69); la solicitud queda Rechazada. | |
 | R-068 | Contingencia | Inés Villalba (C-09); ejecutar `evaluacion:ejecutar`. | Pendiente de evaluación de contingencia; figura en Crédito → Contingencias. | |
 | R-069 | Registrar la contingencia | Probar los datos inválidos de A.9; registrar con los válidos. | Cada error junto a su campo; con los válidos: «Evaluación de contingencia registrada: la solicitud queda pendiente de resolución…» | |
-| R-070 | Sin capacidad (D-65) | Lucía Martínez (C-11, ingresos $ 20.000), $ 1.000.000 en 6 cuotas en «Personal»; luego con ingresos de $ 1.500.000 registra la solicitud y, antes de la evaluación, sus ingresos vuelven a $ 20.000. | La simulación se muestra como referencia y no se puede formalizar (ni por la dirección); la evaluación revalida la capacidad, no hay alternativas viables y pasa a resolución del Gerente. | |
+| R-070 | Sin capacidad (D-65) | Lucía Martínez (C-11, ingresos $ 20.000), $ 1.000.000 en 6 cuotas en «Personal»; luego con ingresos de $ 1.500.000 registra la solicitud y, antes de la evaluación, sus ingresos bajan a $ 1.000. | La simulación se muestra como referencia y no se puede formalizar (ni por la dirección); la evaluación revalida la capacidad, no hay alternativas viables y pasa a resolución del Gerente. | |
 
 ### 12. Alternativas y resolución (CU-87, CU-64, CU-79 y CU-26)
 
