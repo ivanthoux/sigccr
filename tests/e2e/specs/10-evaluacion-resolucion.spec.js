@@ -121,13 +121,13 @@ test('R-070 Sin capacidad de pago (RN-18, D-65)', async ({ comoUsuario }) => {
   await expect(page).toHaveURL(new RegExp(`/admin/simulaciones/${simulacion}$`));
   await expect(page.locator('main')).toContainText('No puede registrarse la solicitud con esta simulación');
   expect(await valor('SELECT COUNT(*) FROM dbo.solicitudes_credito')).toBe(antes);
-  // con ingresos mayores la simulación se formaliza; si antes de la evaluación los ingresos bajan a $ 1.000, la evaluación
+  // con ingresos mayores la simulación se formaliza; si antes de verificar (que inicia la evaluación) los ingresos bajan a $ 1.000, la evaluación
   // revalida la capacidad, ninguna alternativa alcanza el importe mínimo de la línea y pasa a resolución del Gerente (A6; se usa en R-079)
   const ingresos = (v) => consulta('UPDATE dbo.clientes SET ingresos_declarados = @v WHERE cuit_cuil = @c', { v, c: lucia.cuil });
   await ingresos(1500000);
   const id = await f.registrarSolicitud(page, await f.simular(page, lucia, 'PERSONAL', 1000000, 6));
-  await f.verificar(page, id);
   await ingresos(1000);
+  await f.verificar(page, id); // la verificación inicia la evaluación en el momento
   f.evaluar();
   expect(await f.estadoSolicitud(id)).toBe('PendienteResolucion');
 });
