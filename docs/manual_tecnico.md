@@ -25,7 +25,7 @@ Red: una sola red interna (`sigccr_net`). Solo `web` publica puertos (80 y 443).
 - 4 vCPU, 8 GB de memoria y disco para los datos, los adjuntos y las copias. La base ocupa poco, pero el volumen `backups` guarda 30 días de copias con adjuntos: dimensionarlo con ese dato.
 - Linux de 64 bits con Docker Engine y el complemento Compose v2 o posterior. Probado en el despliegue de prueba del 29/11/2026 con Ubuntu Server 24.04 LTS, Docker Engine 29.10.1 y Compose 5.8.0 (`docs/pruebas/despliegue_prueba.md`).
 - Un nombre de dominio (o dirección fija) y un certificado TLS emitido por una entidad reconocida.
-- Salida a Internet hacia: `api.bcra.gob.ar` (Central de Deudores), el servidor SMTP elegido, la pasarela de pagos y, para la primera carga de localidades, `infra.datos.gob.ar`.
+- Salida a Internet hacia: `api.bcra.gob.ar` (Central de Deudores), el servidor SMTP elegido, la pasarela de pagos (cuando exista su adaptador real; hoy solo hay simulador) y, para la primera carga de localidades, `infra.datos.gob.ar`.
 - SQL Server Express (`MSSQL_PID=Express`) alcanza para el volumen de referencia; su límite es de 10 GB por base.
 
 **Equipo de desarrollo:** Windows con Docker Desktop y WSL 2, y el repositorio clonado dentro del sistema de archivos de WSL (no en `/mnt/c`).
@@ -107,7 +107,7 @@ Se crea desde `env.sigccr.example`; `bootstrap.sh` lo hace y genera `encryption.
 | `encryption.key` | Generada | Generada y **resguardada fuera del servidor** (ver 6) |
 | `sigccr.adaptadorInformacionCrediticia` | `simulador` | `real` (Central de Deudores del BCRA, API pública sin credenciales) |
 | `sigccr.adaptadorPadron` | `simulador` | `real` (nombre por CUIT/CUIL en el alta) |
-| `sigccr.adaptadorPasarela` | `simulador` | `real`, con `sigccr.pasarelaToken` y `sigccr.pasarelaSecretoNotificaciones` |
+| `sigccr.adaptadorPasarela` | `simulador` | `simulador`: el adaptador real de la pasarela de pagos no está implementado en esta versión y cualquier otro valor hace fallar el pago. `sigccr.pasarelaToken` y `sigccr.pasarelaSecretoNotificaciones` quedan reservados para ese adaptador |
 | `sigccr.adaptadorComunicaciones` | `simulador` (o `real` con Mailpit) | `real`, con `sigccr.smtp*` |
 | `sigccr.smtpHost`, `smtpPuerto`, `smtpCifrado`, `smtpUsuario`, `smtpClave` | Mailpit: `mailpit`, `1025`, vacío | Los del proveedor; `tls` con 587 o `ssl` con 465 |
 | `sigccr.correoRemitente` | `no-responder@sigccr.local` | Una dirección del dominio de la entidad |

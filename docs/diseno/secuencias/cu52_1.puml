@@ -6,7 +6,7 @@ participant ":Propuestas" as C <<control>>
 participant ":CampanaService" as CP <<service>>
 participant "db : BaseConnection" as DB
 activate CL
-note over CL, C : Antes del controlador, PertenenciaClienteFilter obtiene el cliente\nde la sesión, nunca de los parámetros (RNF-01).
+note over CL, C : Con el filtro auth:portal ya aplicado, el controlador toma el cliente\nde la sesión, nunca de los parámetros (RNF-01).
 CL -> C ++ : 1: oferta(id)
 C -> CP ++ : 1.1: o = ofertaParaCliente(clienteId, id): alternativas recalculadas con los ingresos de hoy que no superan el importe ofrecido (A4)
 deactivate CP
