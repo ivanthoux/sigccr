@@ -109,9 +109,26 @@ test('R-069 Registrar la evaluación de contingencia (CU-25)', async ({ comoUsua
   await expect(exito(page)).toContainText('Evaluación de contingencia registrada: la solicitud queda pendiente de resolución');
 });
 
-test('R-070 Sin capacidad de pago', async ({ comoUsuario }) => {
+test('R-070 Sin capacidad de pago (RN-18, D-65)', async ({ comoUsuario }) => {
   const page = await comoUsuario('analista');
-  const id = await hastaEvaluacion(page, lucia, 'PERSONAL', 1000000, 6);
+  // la simulación que supera la capacidad de pago queda como referencia y no se formaliza
+  const simulacion = await f.simular(page, lucia, 'PERSONAL', 1000000, 6);
+  expect(simulacion).toBeTruthy();
+  await expect(page.locator('.alert-warning[role="status"]')).toContainText('supera la capacidad de pago del cliente');
+  await expect(page.getByRole('link', { name: 'Registrar solicitud' })).toHaveCount(0);
+  const antes = await valor('SELECT COUNT(*) FROM dbo.solicitudes_credito');
+  await page.goto(`/admin/solicitudes/nueva/${simulacion}`);
+  await expect(page).toHaveURL(new RegExp(`/admin/simulaciones/${simulacion}$`));
+  await expect(page.locator('main')).toContainText('No puede registrarse la solicitud con esta simulación');
+  expect(await valor('SELECT COUNT(*) FROM dbo.solicitudes_credito')).toBe(antes);
+  // con ingresos mayores la simulación se formaliza; si antes de la evaluación los ingresos vuelven a $ 20.000,
+  // la evaluación revalida la capacidad, no encuentra alternativas viables y pasa a resolución del Gerente (A6; se usa en R-079)
+  const ingresos = (v) => consulta('UPDATE dbo.clientes SET ingresos_declarados = @v WHERE cuit_cuil = @c', { v, c: lucia.cuil });
+  await ingresos(1500000);
+  const id = await f.registrarSolicitud(page, await f.simular(page, lucia, 'PERSONAL', 1000000, 6));
+  await f.verificar(page, id);
+  await ingresos(Number(lucia.ingresos));
+  f.evaluar();
   expect(await f.estadoSolicitud(id)).toBe('PendienteResolucion');
 });
 
