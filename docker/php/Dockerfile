@@ -1,5 +1,5 @@
 # Imagen única de PHP para los contenedores app y scheduler (plan preventivo de R8).
-FROM php:8.3-fpm-bookworm
+FROM php:8.6-fpm-bookworm
 
 ARG DEBIAN_FRONTEND=noninteractive
 
