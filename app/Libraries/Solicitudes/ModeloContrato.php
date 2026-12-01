@@ -125,6 +125,10 @@ final class ModeloContrato
         return count(array_unique($largos)) === 1;
     }
 
+    /**
+     * @param list<array<string, mixed>> $clausulas
+     * @return array<string, string> errores por campo
+     */
     public static function validar(array $clausulas): array
     {
         $e = [];
@@ -222,7 +226,11 @@ final class ModeloContrato
         return $resultado;
     }
 
-    /** Texto de un párrafo: escapado, con **negrita**, saltos de línea simples y las variables reemplazadas. */
+    /**
+     * Texto de un párrafo: escapado, con **negrita**, saltos de línea simples y las variables reemplazadas.
+     *
+     * @param array<string, string> $valores
+     */
     private static function html(string $texto, array $valores): string
     {
         $h = htmlspecialchars($texto, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');

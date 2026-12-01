@@ -19,7 +19,7 @@ Cada caso se marca con **OK** o **Falla**. Una falla se registra como *issue* co
    ```
 2. Cargar los datos de demostración, si todavía no están (guía de demostración, sección 11):
    ```bash
-   docker compose exec -e SIGCCR_DB_GRUPO=migraciones app php spark db:seed DemostracionSeeder
+   docker compose exec -u www-data -e SIGCCR_DB_GRUPO=migraciones app php spark db:seed DemostracionSeeder
    ```
 3. Los correos no se envían: se consultan, con su enlace, con
    ```bash

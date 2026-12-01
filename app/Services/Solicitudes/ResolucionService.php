@@ -158,7 +158,11 @@ class ResolucionService extends BaseService
         });
     }
 
-    /** CU-26 paso 3: antecedentes para resolver (alternativa confirmada, vigentes, capacidad y fondos). */
+    /**
+     * CU-26 paso 3: antecedentes para resolver (alternativa confirmada, vigentes, capacidad y fondos).
+     *
+     * @return array<string, mixed>
+     */
     public function antecedentes(int $solicitudId): array
     {
         $estructuracion = new EstructuracionService($this->db);

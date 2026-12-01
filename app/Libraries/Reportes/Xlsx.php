@@ -61,10 +61,10 @@ final class Xlsx
     private static function hoja(array $filas): string
     {
         $xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
-        foreach (array_values($filas) as $r => $fila) {
+        foreach ($filas as $r => $fila) {
             $n = $r + 1;
             $xml .= "<row r=\"{$n}\">";
-            foreach (array_values($fila) as $c => $valor) {
+            foreach ($fila as $c => $valor) {
                 $ref = self::columna($c) . $n;
                 if ($valor === null || $valor === '') {
                     continue;

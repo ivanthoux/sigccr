@@ -146,7 +146,11 @@ class EstructuracionService extends BaseService
         return $a;
     }
 
-    /** Evaluación Vigente y no vencida de la solicitud (RN-20), o null. */
+    /**
+     * Evaluación Vigente y no vencida de la solicitud (RN-20), o null.
+     *
+     * @return array<string, mixed>|null
+     */
     public function evaluacionVigente(int $solicitudId): ?array
     {
         return $this->db->query(

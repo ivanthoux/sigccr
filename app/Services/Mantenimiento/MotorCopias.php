@@ -45,7 +45,11 @@ class MotorCopias
 
     // ------------------------------------------------------------------ CU-61
 
-    /** A5: copia automática diaria, con el proceso como responsable; si falla, alerta al Administrador. */
+    /**
+     * A5: copia automática diaria, con el proceso como responsable; si falla, alerta al Administrador.
+     *
+     * @return array{id: int, estado: string, detalle: ?string}
+     */
     public function copiaAutomatica(): array
     {
         $id = $this->registrar('Automatica', null, 'Proceso ' . self::PROCESO_AUTOMATICA, 'Copia automática diaria (RNF-13)', 'EnCurso');
@@ -183,7 +187,10 @@ class MotorCopias
         }
     }
 
-    /** @param array<string, mixed> $pedido */
+    /**
+     * @param array<string, mixed> $pedido
+     * @return array<string, mixed>
+     */
     private function restaurar(array $pedido): array
     {
         $archivo = (string) $pedido['archivo'];

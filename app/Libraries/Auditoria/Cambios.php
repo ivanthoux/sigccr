@@ -63,7 +63,11 @@ final class Cambios
         return $cambios;
     }
 
-    /** Un solo campo (por ejemplo, el estado): ['estado' => ['anterior' => …, 'nuevo' => …]], o vacío si no cambió. */
+    /**
+     * Un solo campo (por ejemplo, el estado): ['estado' => ['anterior' => …, 'nuevo' => …]], o vacío si no cambió.
+     *
+     * @return array<string, array{anterior: mixed, nuevo: mixed}>
+     */
     public static function campo(string $campo, mixed $anterior, mixed $nuevo): array
     {
         return self::iguales($anterior, $nuevo) ? [] : [$campo => ['anterior' => $anterior, 'nuevo' => $nuevo]];
