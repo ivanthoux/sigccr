@@ -20,7 +20,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Los seeders de demostración y de la presentación se indican con `-u www-data`: ejecutados como root dejaban `writable/legajos` sin permiso para la copia de seguridad siguiente.
 
 ### Seguridad
-- CodeIgniter 4.7.5 → 4.7.6: corrige cuatro avisos publicados el 01/11/2026 para versiones anteriores a 4.7.6 (inyección SQL con marcadores con nombre dentro de valores ya escapados, recorrido de rutas en `sanitize_filename()` y en el borrado de la caché de archivos, y omisión de la protección de asignación masiva en `Model::replace()`). La auditoría de dependencias del CI (`composer audit`) los detectó.
+- `develop` pasa a CodeIgniter 4.7.6, que corrige cuatro avisos publicados el 01/11/2026 (inyección SQL con marcadores con nombre dentro de valores ya escapados, recorrido de rutas en `sanitize_filename()` y en el borrado de la caché de archivos, y omisión de la protección de asignación masiva en `Model::replace()`). La versión 1.0.0 ya la tenía: Dependabot la había llevado a `main` el 25/11 (#220). Desde ahora Dependabot abre sus *pull request* contra `develop`, para que las dos ramas no se separen.
+- Análisis de SonarCloud desde el CI (`sonar-project.properties` y el trabajo *SonarCloud desde el CI*), que se activa con el secreto `SONAR_TOKEN`.
 
 ## [1.0.0] - 2026-11-30
 

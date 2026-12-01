@@ -212,11 +212,7 @@ jobs:
         if: env.SONAR_TOKEN != ''
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16  # v8.5.1
         with:
+          # Proyecto y exclusiones en sonar-project.properties; aquí, la rama y la cobertura de los tres niveles
           args: >
-            -Dsonar.organization=ivanthoux
-            -Dsonar.projectKey=ivanthoux_sigccr
             -Dsonar.branch.name=develop
-            -Dsonar.sources=app
-            -Dsonar.tests=tests
-            -Dsonar.exclusions=app/Views/errors/**
             -Dsonar.php.coverage.reportPaths=build/clover-total.xml

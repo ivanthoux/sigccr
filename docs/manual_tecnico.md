@@ -159,7 +159,7 @@ curl -k https://localhost/estado
 
 Recrear `web`, `app` y `scheduler` después de cada cambio de código es obligatorio: si no, Nginx queda apuntando a una carpeta `public/` anterior y responde 404.
 
-`composer install` es necesario porque `vendor/` vive en la carpeta del proyecto y no en la imagen: sin ese paso la versión nueva corre con las dependencias de la anterior (por ejemplo, la v1.0.1 actualiza CodeIgniter a 4.7.6). El flujo **Despliegue** del CI (`.github/workflows/despliegue.yml`) repite esta actualización desde la última versión publicada, con datos y copia previa, y la vuelta atrás.
+`composer install` es necesario porque `vendor/` vive en la carpeta del proyecto y no en la imagen: sin ese paso la versión nueva corre con las dependencias de la anterior (por ejemplo, cuando la versión nueva actualiza CodeIgniter). El flujo **Despliegue** del CI (`.github/workflows/despliegue.yml`) repite esta actualización desde la última versión publicada, con datos y copia previa, y la vuelta atrás.
 
 **Vuelta atrás:** volver a la etiqueta anterior (`git checkout v1.x.(y-1)`), recrear los contenedores y, si la migración ya cambió el esquema, restaurar la copia previa desde el panel (CU-63) o con el procedimiento de 6.3. Por eso la copia previa es el paso 1.
 
