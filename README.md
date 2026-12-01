@@ -6,7 +6,7 @@
 
 Sistema web para una entidad financiera no bancaria: otorgamiento de créditos con evaluación crediticia, caja y cobranzas, morosidad, refinanciación, campañas, portal de autogestión de clientes, reportes de gestión, copias de seguridad y auditoría. Es el Trabajo Final de la carrera, desarrollado con el Proceso Unificado (UP/RUP) y una arquitectura MVC por servicios.
 
-**Versión 1.0.0**, entregada el 30/11/2026: los 108 casos de uso de los once subsistemas, 86 tablas en SQL Server y las pruebas automáticas de la tabla de [Pruebas](#pruebas).
+**Versión 1.0.1** (la 1.0.0 se entregó el 30/11/2026): los 108 casos de uso de los once subsistemas, 86 tablas en SQL Server y las pruebas automáticas de la tabla de [Pruebas](#pruebas).
 
 Stack: PHP 8.3 · CodeIgniter 4.7 · SQL Server 2022 (CU28) · Bootstrap 5.3 · Docker (WSL 2 en desarrollo, Docker Engine en producción) · Playwright y Apache JMeter para las pruebas.
 
