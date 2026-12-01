@@ -9,7 +9,6 @@ parameters:
         - app/Filters
         - app/Controllers
         - app/Helpers
-        - app/Models
     bootstrapFiles:
         - vendor/codeigniter4/framework/system/Test/bootstrap.php
     scanDirectories:
