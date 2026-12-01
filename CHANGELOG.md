@@ -16,7 +16,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ### Corregido
 - Manual técnico 5.2: faltaba `composer install` al actualizar, y la versión nueva seguía con las dependencias de la anterior.
-- `docker/nginx/generar-certificado.sh` falla en un clon nuevo porque la carpeta `certs` no existe.
+- `docker/nginx/generar-certificado.sh` fallaba en un clon nuevo porque la carpeta `certs` no existe: ahora la crea.
 - Los seeders de demostración y de la presentación se indican con `-u www-data`: ejecutados como root dejaban `writable/legajos` sin permiso para la copia de seguridad siguiente.
 
 ### Seguridad
