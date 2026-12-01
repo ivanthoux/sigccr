@@ -1,0 +1,94 @@
+name: Despliegue
+
+# K02 y K03. Repite en un servidor limpio de GitHub Actions lo que el acta del despliegue de prueba hizo a mano en
+# una máquina virtual (docs/pruebas/despliegue_prueba.md), siguiendo el manual técnico:
+#  - Instalación limpia (3 y 5.1) en modo producción y la lista de comprobación de 5.3.
+#  - Actualización (5.2) desde la última versión publicada, con datos y copia previa, y vuelta atrás.
+# Corre en los pull request y en develop cuando cambia lo que interviene en la instalación, todas las semanas sobre
+# develop (también cubre el pull request de develop a main que publica una versión) y a pedido. Lo que necesita servicios reales (correo, padrón y Central
+# de Deudores) sigue en la comprobación manual del acta.
+on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - docker/**
+      - docker-compose.yml
+      - env.sigccr.example
+      - .env.docker.example
+      - composer.lock
+      - app/Database/**
+      - tests/despliegue/**
+      - .github/workflows/despliegue.yml
+  push:
+    branches: [develop]
+    paths:
+      - docker/**
+      - docker-compose.yml
+      - env.sigccr.example
+      - .env.docker.example
+      - composer.lock
+      - app/Database/**
+      - tests/despliegue/**
+      - .github/workflows/despliegue.yml
+  schedule:
+    - cron: "41 7 * * 1"   # lunes 04:41 en Buenos Aires
+  workflow_dispatch:
+    inputs:
+      anterior:
+        description: "Versión publicada desde la que se actualiza (vacío: la última etiqueta)"
+        type: string
+        default: ""
+
+concurrency:
+  group: despliegue-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RAMA: ${{ github.event_name == 'schedule' && 'develop' || '' }}
+
+jobs:
+  instalacion:
+    name: Instalación limpia en modo producción (K02)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with: { ref: "${{ env.RAMA }}" }
+      - name: Manual técnico 3 y 5.1 (instalar.sh)
+        run: bash tests/despliegue/instalar.sh
+      - name: Manual técnico 5.3 (verificar.sh)
+        run: bash tests/despliegue/verificar.sh "Instalación limpia de $(git rev-parse --short HEAD)"
+      - name: Registros ante una falla
+        if: failure()
+        run: |
+          cat inicializar.log 2>/dev/null | tail -n 80 || true
+          docker compose logs --tail 120 || true
+
+  actualizacion:
+    name: Actualización desde la versión publicada y vuelta atrás (K03)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with: { ref: "${{ env.RAMA }}", fetch-depth: 0 }
+      - name: Versiones
+        run: |
+          destino="$(git rev-parse HEAD)"
+          anterior="${{ inputs.anterior }}"
+          [ -n "$anterior" ] || anterior="$(git tag --list 'v*' --sort=-v:refname | while read -r t; do git merge-base --is-ancestor "$t" "$destino" && [ "$(git rev-parse "$t^{commit}")" != "$destino" ] && echo "$t" && break; done)"
+          echo "Actualización de $anterior a ${destino::7}"
+          echo "DESTINO=$destino" >> "$GITHUB_ENV"; echo "ANTERIOR=$anterior" >> "$GITHUB_ENV"
+          # Los scripts de esta versión se usan también sobre la anterior, que no los tiene
+          cp -r tests/despliegue "$RUNNER_TEMP/despliegue"
+          echo "SIGCCR_RAIZ=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+      - name: Instalación de la versión anterior
+        run: |
+          git checkout -q "$ANTERIOR"
+          bash "$RUNNER_TEMP/despliegue/instalar.sh"
+      - name: Manual técnico 5.2, verificación y vuelta atrás (actualizar.sh)
+        run: bash "$RUNNER_TEMP/despliegue/actualizar.sh" "$DESTINO" "$ANTERIOR"
+      - name: Registros ante una falla
+        if: failure()
+        run: |
+          cat inicializar.log 2>/dev/null | tail -n 80 || true
+          docker compose logs --tail 120 || true
