@@ -4,6 +4,21 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+### Agregado
+- Flujo **Calidad nocturna** (`nocturna.yml`, K01 y K04): todas las noches sobre `develop`, la batería de punta a punta y la cobertura global de líneas de `app/` con los tres niveles, con un mínimo del 88 % (medida el 01/12: 89,3 %). Envía la cobertura a SonarCloud si existe el secreto `SONAR_TOKEN`.
+- Flujo **Despliegue** (`despliegue.yml` y `tests/despliegue/`, K02 y K03): instalación limpia en modo producción, la lista de comprobación del manual técnico 5.3, y la actualización desde la última versión publicada con datos y copia previa, con su vuelta atrás.
+- Generadores del Trabajo Final, del diccionario de datos y del manual de usuario en `docs/entregables/` (K07).
+- Decisión D-66: verificación continua después de la entrega.
+
+### Cambiado
+- PHPStan nivel 6 obligatorio en el CI y extendido a `app/Controllers` y `app/Helpers`, sin hallazgos (K05).
+- README de la versión 1.0.0 (K06).
+
+### Corregido
+- Manual técnico 5.2: faltaba `composer install` al actualizar, y la versión nueva seguía con las dependencias de la anterior.
+- `docker/nginx/generar-certificado.sh` falla en un clon nuevo porque la carpeta `certs` no existe.
+- Los seeders de demostración y de la presentación se indican con `-u www-data`: ejecutados como root dejaban `writable/legajos` sin permiso para la copia de seguridad siguiente.
+
 ### Seguridad
 - CodeIgniter 4.7.5 → 4.7.6: corrige cuatro avisos publicados el 01/11/2026 para versiones anteriores a 4.7.6 (inyección SQL con marcadores con nombre dentro de valores ya escapados, recorrido de rutas en `sanitize_filename()` y en el borrado de la caché de archivos, y omisión de la protección de asignación masiva en `Model::replace()`). La auditoría de dependencias del CI (`composer audit`) los detectó.
 
