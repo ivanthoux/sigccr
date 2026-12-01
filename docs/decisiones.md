@@ -73,6 +73,7 @@ El contenido de cada decisión está incorporado en las secciones correspondient
 | D-63 | 19/11/2026 | Validada (19/11/2026) |
 | D-64 | 23/11/2026 | Validada (23/11/2026) |
 | D-65 | 24/11/2026 | Validada (24/11/2026) |
+| D-66 | 01/12/2026 | Propuesta (01/12/2026): la valida el alumno al aprobar las mejoras K01 a K05 |
 
 ## Criterios de decisión
 
@@ -1273,3 +1274,18 @@ No encontró rutas del panel sin sesión o sin permiso, accesos a datos de otro 
 **Consecuencias.** `Simulador::excesoCapacidad()`, `SimulacionService::excesoCapacidad()`, `SolicitudService::registrar()`, el controlador de solicitudes y las vistas de la simulación y del registro. Sin cambios de esquema. Pruebas: unitaria `testExcesoDeCapacidad` e integración `testNoSeRegistraLaSimulacionQueExcedeLaCapacidad` (IN-36). Cambian CU-21 (paso 8 y una alternativa nueva) y CU-22 (precondición y una alternativa nueva) en el documento del Trabajo Final.
 
 **Justificación** (C1, C6, C9). Registrar un pedido que no entra en la capacidad de pago contradice el crédito responsable que exigen las normas de protección del usuario de servicios financieros, y hace perder tiempo al Analista y al cliente. La simulación se conserva como referencia y orienta al importe que sí puede financiarse, y la capacidad se sigue revalidando en las alternativas y en la aprobación.
+
+## D-66 · Verificación continua después de la entrega: batería nocturna, cobertura global, despliegue automático y análisis estático obligatorio (K01 a K05; amplía D-41)
+
+**Contexto.** Después de la entrega aparecieron tres huecos. La batería de punta a punta solo corría en el *pull request* a `main` (D-41), y por eso R-070 quedó desactualizado del 24/11 (D-65) al 29/11 sin que nadie lo notara. La cobertura global del 89,1 % se había medido una sola vez a mano, en una rama temporal. El despliegue se había probado a mano en una máquina virtual sobre una revisión anterior. Además, PHPStan corría con `continue-on-error`: tenía 55 hallazgos de nivel 6 sin resolver.
+
+**Decisión.**
+1. **Calidad nocturna** (`nocturna.yml`): todas las noches sobre `develop`, la batería de punta a punta completa y la cobertura global de líneas de `app/` con los tres niveles (Finanzas, Unitarias y Rutas; Integración; punta a punta con pcov), con un mínimo del 88 %. Falla si falla la batería o si la cobertura baja del mínimo. Si existe el secreto `SONAR_TOKEN`, envía la cobertura a SonarCloud.
+2. **Despliegue** (`despliegue.yml` y `tests/despliegue/`): la instalación limpia en modo producción (manual técnico 3 y 5.1), la lista de comprobación de 5.3 y la actualización de 5.2 desde la última versión publicada, con datos y copia previa, y su vuelta atrás. Corre cuando cambia lo que interviene en la instalación, todos los lunes y a pedido.
+3. **PHPStan nivel 6 obligatorio**, sin línea base, también sobre `app/Controllers` y `app/Helpers`.
+4. D-41 se mantiene para el *pull request* que publica una versión.
+
+**Consecuencias.** Los flujos `nocturna.yml` y `despliegue.yml`, `tests/cobertura/` (traído de la medición del 23/11) y `tests/despliegue/`. Se corrigieron los 55 hallazgos de PHPStan: tipos de arrays en el PHPDoc y cuatro cambios de código sin efecto en el comportamiento. La prueba de actualización mostró que la sección 5.2 del manual técnico omitía `composer install`, que es necesario cuando la versión nueva trae otro `composer.lock`; se agregó. Las ejecuciones programadas usan los flujos tal como están en `main`, así que empiezan a correr cuando se publica la versión que los incluye.
+
+**Justificación** (C8, C5). Lo que se verifica todas las noches no puede quedar desactualizado cinco días, y lo que el manual técnico promete se comprueba igual que el resto del sistema. El costo está fuera del horario de trabajo y no demora los *pull request* de cada día (D-41).
+
