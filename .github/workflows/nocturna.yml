@@ -1,0 +1,222 @@
+name: Calidad nocturna
+
+# K01 y K04. Todas las noches, sobre develop: la batería de punta a punta completa y la cobertura global de líneas
+# de app/ con los tres niveles automáticos (Finanzas, Unitarias y Rutas; Integración contra SQL Server; punta a
+# punta con pcov en el contenedor app). Falla si la batería falla o si la cobertura global baja del mínimo.
+# Las ejecuciones programadas usan este archivo tal como está en main (rama por omisión), por eso cada trabajo
+# toma develop explícitamente. También corre a pedido (Actions → Calidad nocturna) y en los pull request que
+# cambian el propio flujo o la medición.
+on:
+  schedule:
+    - cron: "17 6 * * *"   # 03:17 en Buenos Aires
+  workflow_dispatch:
+  pull_request:
+    branches: [develop]
+    paths:
+      - .github/workflows/nocturna.yml
+      - tests/cobertura/**
+      - tests/e2e/docker-compose.cobertura.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calidad-nocturna-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RAMA: ${{ github.event_name == 'schedule' && 'develop' || '' }}
+  COBERTURA_MINIMA: "88"   # medición del 23/11: 89,1 %
+
+jobs:
+  unitarias:
+    name: Finanzas, Unitarias y Rutas con cobertura
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with: { ref: "${{ env.RAMA }}" }
+      - name: PHP 8.3 con pcov
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962  # 2.40.0
+        with:
+          php-version: "8.3"
+          extensions: bcmath, intl, mbstring
+          coverage: pcov
+          tools: composer:v2
+      - name: Dependencias
+        run: composer install --no-interaction --no-progress --ignore-platform-req=ext-sqlsrv
+      - name: Suites con cobertura
+        timeout-minutes: 20
+        run: |
+          python3 tests/cobertura/configurar.py && mkdir -p build
+          php -d memory_limit=2G vendor/bin/phpunit -c phpunit.cobertura.xml --testsuite Finanzas,Unitarias,Rutas --coverage-php build/a.cov --no-progress
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with: { name: cov-unitarias, path: build/a.cov, retention-days: 7 }
+
+  integracion:
+    name: Integración contra SQL Server con cobertura
+    runs-on: ubuntu-24.04
+    env:
+      SIGCCR_DB_HOST: localhost
+      SIGCCR_CREAR_INICIOS: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with: { ref: "${{ env.RAMA }}" }
+
+      - name: Contraseñas de esta ejecución (aleatorias, no se guardan en el repositorio)
+        run: |
+          for v in MSSQL_SA_PASSWORD OWNER_PASSWORD APP_PASSWORD; do
+            clave="Ci$(openssl rand -hex 12)!9"
+            echo "::add-mask::${clave}"
+            echo "${v}=${clave}" >> "$GITHUB_ENV"
+          done
+
+      - name: SQL Server 2022
+        run: |
+          for i in 1 2 3 4 5; do docker pull mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04 && break; echo "Descarga fallida ($i/5)"; sleep $((i * 10)); done
+          docker run -d --name mssql -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_PID=Developer \
+            -e MSSQL_SA_PASSWORD -e MSSQL_COLLATION=Modern_Spanish_CI_AI mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04
+          for i in $(seq 1 60); do
+            docker exec mssql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -Q 'SELECT 1' -b -o /dev/null && exit 0
+            sleep 2
+          done
+          docker logs mssql | tail -20
+          exit 1
+
+      - name: Controlador ODBC 18 de Microsoft (lo requiere la extensión sqlsrv)
+        run: |
+          curl --proto =https --tlsv1.2 --retry 5 --retry-all-errors --retry-delay 5 -sSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --batch --yes --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
+          curl --proto =https --tlsv1.2 --retry 5 --retry-all-errors --retry-delay 5 -sSL https://packages.microsoft.com/config/ubuntu/24.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list > /dev/null
+          sudo apt-get -o Acquire::Retries=5 update -q
+          sudo ACCEPT_EULA=Y apt-get -o Acquire::Retries=5 install -y -q msodbcsql18 unixodbc-dev
+
+      - name: PHP 8.3 con sqlsrv y pcov
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962  # 2.40.0
+        with:
+          php-version: "8.3"
+          extensions: bcmath, intl, mbstring, sqlsrv
+          coverage: pcov
+          tools: composer:v2
+
+      - name: sqlcmd
+        run: |
+          curl --proto =https --tlsv1.2 --retry 5 --retry-all-errors --retry-delay 5 -sSL https://github.com/microsoft/go-sqlcmd/releases/download/v1.8.0/sqlcmd-linux-amd64.tar.bz2 | sudo tar -xj -C /usr/local/bin sqlcmd
+          sqlcmd --version
+
+      - name: Dependencias
+        run: composer install --no-interaction --no-progress
+
+      - name: Configuración (.env de ejemplo con la base en localhost y las contraseñas de esta ejecución)
+        run: |
+          cp env.sigccr.example .env
+          sed -i -E 's/^(database\.[a-z]+\.hostname) = db$/\1 = localhost/; s/^app\.forceGlobalSecureRequests = true/app.forceGlobalSecureRequests = false/' .env
+          sed -i -E "s/^database\.default\.password = .*/database.default.password = ${APP_PASSWORD}/; s/^database\.migraciones\.password = .*/database.migraciones.password = ${OWNER_PASSWORD}/" .env
+          php spark key:generate --force
+
+      - name: Integración con cobertura
+        timeout-minutes: 50
+        run: |
+          python3 tests/cobertura/configurar.py && mkdir -p build
+          composer dump-autoload --quiet
+          bash tests/feature/preparar_base.sh
+          php -d memory_limit=3G vendor/bin/phpunit -c phpunit.cobertura.xml --testsuite Integracion --coverage-php build/b.cov --no-progress
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: always()
+        with: { name: cov-integracion, path: build/b.cov, retention-days: 7, if-no-files-found: ignore }
+
+  e2e:
+    name: Punta a punta con pcov (K01)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CI: "1"
+      E2E_CONSERVAR: "1"
+      E2E_COMPOSE_EXTRA: tests/e2e/docker-compose.cobertura.yml
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with: { ref: "${{ env.RAMA }}" }
+      - name: Carpeta de las líneas ejecutadas (la escribe www-data dentro del contenedor)
+        run: mkdir -p build/cobertura-e2e && sudo chown 33:33 build/cobertura-e2e   # www-data del contenedor app
+      - name: Batería completa
+        run: bash tests/e2e/ejecutar.sh
+      - name: Empaquetar las líneas ejecutadas
+        if: always()
+        run: |
+          echo "Archivos de cobertura: $(ls build/cobertura-e2e | wc -l)"
+          sudo tar -czf build/e2e.tgz -C build cobertura-e2e && sudo chown "$(id -u)" build/e2e.tgz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: always()
+        with: { name: cov-e2e, path: build/e2e.tgz, retention-days: 7 }
+      - name: Informe de la batería
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: informe-e2e-nocturna
+          path: |
+            tests/e2e/informe/
+            tests/e2e/resultados/
+          retention-days: 14
+      - name: Registros de la aplicación ante una falla
+        if: failure()
+        run: |
+          docker compose -p sigccr_e2e logs --tail 200 app web db || true
+          docker compose -p sigccr_e2e exec -T app sh -c 'tail -n 200 writable/logs/*.log' || true
+
+  cobertura:
+    name: Cobertura global (K04)
+    needs: [unitarias, integracion, e2e]
+    if: always() && needs.unitarias.result == 'success'
+    runs-on: ubuntu-24.04
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with: { ref: "${{ env.RAMA }}", fetch-depth: 0 }
+      - name: PHP 8.3 con pcov
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962  # 2.40.0
+        with:
+          php-version: "8.3"
+          extensions: bcmath, intl, mbstring
+          coverage: pcov
+          tools: composer:v2
+      - name: Dependencias
+        run: composer install --no-interaction --no-progress --ignore-platform-req=ext-sqlsrv
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+        with: { path: build, merge-multiple: true, pattern: cov-* }
+      - name: Unir los tres niveles
+        run: |
+          [ -f build/e2e.tgz ] && tar -xzf build/e2e.tgz -C build
+          php -d memory_limit=4G tests/cobertura/unir.php | head -14
+          python3 tests/cobertura/resumen.py | tee build/resumen.txt
+      - name: Resumen y mínimo
+        env:
+          INTEGRACION: ${{ needs.integracion.result }}
+          PUNTA_A_PUNTA: ${{ needs.e2e.result }}
+        run: |
+          {
+            echo "## Cobertura global de líneas de app/"
+            echo
+            echo "| Área | Sentencias | Unitarias % | + Integración % | Solo punta a punta % | Total % |"
+            echo "|---|---|---|---|---|---|"
+            grep '^COB|' build/resumen.txt | tail -n +2 | sed 's/^COB|/| /; s/|/ | /g; s/$/ |/'
+          } >> "$GITHUB_STEP_SUMMARY"
+          total="$(grep '^COB|TOTAL|' build/resumen.txt | cut -d'|' -f7)"
+          echo "Cobertura global: ${total} % (mínimo ${COBERTURA_MINIMA} %)"
+          [ "$INTEGRACION" = success ] && [ "$PUNTA_A_PUNTA" = success ] \
+            || { echo "::warning::Falta un nivel (integración: $INTEGRACION, punta a punta: $PUNTA_A_PUNTA): la cobertura es parcial"; exit 0; }
+          awk -v t="$total" -v m="$COBERTURA_MINIMA" 'BEGIN { exit !(t >= m) }' \
+            || { echo "::error::La cobertura global (${total} %) bajó del mínimo (${COBERTURA_MINIMA} %)"; exit 1; }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: always()
+        with: { name: cobertura-global, path: "build/clover-*.xml\nbuild/resumen.txt\nbuild/html", retention-days: 14 }
+      - name: Análisis de SonarCloud con la cobertura (solo si el secreto SONAR_TOKEN existe)
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16  # v8.5.1
+        with:
+          args: >
+            -Dsonar.organization=ivanthoux
+            -Dsonar.projectKey=ivanthoux_sigccr
+            -Dsonar.branch.name=develop
+            -Dsonar.sources=app
+            -Dsonar.tests=tests
+            -Dsonar.exclusions=app/Views/errors/**
+            -Dsonar.php.coverage.reportPaths=build/clover-total.xml
