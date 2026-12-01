@@ -116,7 +116,7 @@ Las direcciones que simulan errores de envío (`falla.transitoria@…`, `falla.d
 | Rutas (autorización de cada ruta con cada rol) | 48 | `vendor/bin/phpunit --testsuite Rutas` | CI |
 | Integración contra SQL Server (D-51) | 3.383 | `docker compose exec app composer test:integracion` | CI |
 | Punta a punta con Playwright | 254 | `bash tests/e2e/ejecutar.sh` (opciones abajo) | PR a `main`, todas las noches y a pedido |
-| Cobertura global de líneas de `app/` | 89,1 % (23/11) | Flujo *Calidad nocturna*: los tres niveles unidos, mínimo 88 % | Todas las noches |
+| Cobertura global de líneas de `app/` | 89,3 % (01/12) | Flujo *Calidad nocturna*: los tres niveles unidos, mínimo 88 % | Todas las noches |
 | Instalación, actualización y vuelta atrás | Manual técnico 3, 5.1 a 5.3 | `tests/despliegue/` (instalar, actualizar, verificar) | Flujo *Despliegue* |
 | Rendimiento (RNF-03, RNF-06, RNF-07, RNF-10) | Apache JMeter | `tests/rendimiento/ejecutar.sh` | Flujo *Rendimiento*, a pedido |
 | Análisis estático | PSR-12 y PHPStan nivel 6, sin hallazgos | `composer cs` y `composer stan` | CI (obligatorio) |
