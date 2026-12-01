@@ -16,7 +16,8 @@ recrear() {
 }
 
 echo "== Datos en la versión anterior (DemostracionSeeder: clientes, créditos liquidados y punitorios)"
-docker compose exec -T -e SIGCCR_DB_GRUPO=migraciones app php spark db:seed DemostracionSeeder
+# Como www-data, igual que la aplicación: ejecutado como root deja writable/legajos sin permiso para las copias
+docker compose exec -T -u www-data -e SIGCCR_DB_GRUPO=migraciones app php spark db:seed DemostracionSeeder
 antes="$(sql "$CONTEO")"
 echo "Clientes/créditos/cuotas/solicitudes/auditoría antes: $antes"
 [[ "$antes" =~ ^[1-9] ]] || { echo "La versión anterior no tiene datos"; exit 1; }
