@@ -57,6 +57,7 @@ final class DimensionesEvaluacion
         return $vigencia;
     }
 
+    /** @param array<string, string> $catalogo */
     public static function etiqueta(array $catalogo, ?string $valor): string
     {
         return $valor === null ? '—' : ($catalogo[$valor] ?? $valor);

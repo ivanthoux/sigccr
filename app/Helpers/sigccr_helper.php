@@ -231,7 +231,11 @@ if (!function_exists('formato_porcentaje')) {
 }
 
 if (!function_exists('texto_gasto_administrativo')) {
-    /** Gasto administrativo de una versión de condiciones: importe fijo o porcentaje del capital por cuota (D-28). */
+    /**
+     * Gasto administrativo de una versión de condiciones: importe fijo o porcentaje del capital por cuota (D-28).
+     *
+     * @param array<string, mixed> $version
+     */
     function texto_gasto_administrativo(array $version): string
     {
         return ($version['tipo_gasto_administrativo'] ?? 'Fijo') === 'Porcentual'

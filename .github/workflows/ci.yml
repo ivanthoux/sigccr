@@ -61,9 +61,8 @@ jobs:
       - name: PSR-12
         run: vendor/bin/phpcs
 
-      - name: PHPStan
-        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
-        continue-on-error: true   # se vuelve obligatorio cuando la estructura base esté versionada
+      - name: PHPStan nivel 6 (obligatorio desde K05)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=raw
 
   integracion:
     # D-51: cada campo con cada clase de dato y los controles comunes, contra SQL Server (plan de pruebas 7.9)

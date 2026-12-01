@@ -71,7 +71,11 @@ class ReporteService extends BaseService
 
     // ── CU-65 Cartera crediticia ───────────────────────────────────────────────
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $p período del reporte
+     * @param array<string, mixed> $f criterios del formulario
+     * @return array<string, mixed>
+     */
     private function cartera(array $p, array $f): array
     {
         [$filtro, $b] = $this->filtroCredito($f);
@@ -161,7 +165,11 @@ class ReporteService extends BaseService
 
     // ── CU-66 Morosidad ────────────────────────────────────────────────────────
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $p período del reporte
+     * @param array<string, mixed> $f criterios del formulario
+     * @return array<string, mixed>
+     */
     private function morosidad(array $p, array $f): array
     {
         [$filtro, $b] = $this->filtroCredito($f);
@@ -226,7 +234,11 @@ class ReporteService extends BaseService
 
     // ── CU-67 Cobranzas y recupero ─────────────────────────────────────────────
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $p período del reporte
+     * @param array<string, mixed> $f criterios del formulario
+     * @return array<string, mixed>
+     */
     private function cobranzas(array $p, array $f): array
     {
         [$ini, $fin] = $this->limites($p);
@@ -319,7 +331,11 @@ class ReporteService extends BaseService
 
     // ── CU-68 Solicitudes y otorgamientos ──────────────────────────────────────
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $p período del reporte
+     * @param array<string, mixed> $f criterios del formulario
+     * @return array<string, mixed>
+     */
     private function solicitudes(array $p, array $f): array
     {
         [$ini, $fin] = $this->limites($p);
@@ -402,7 +418,11 @@ class ReporteService extends BaseService
 
     // ── CU-69 Refinanciaciones ─────────────────────────────────────────────────
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $p período del reporte
+     * @param array<string, mixed> $f criterios del formulario
+     * @return array<string, mixed>
+     */
     private function refinanciaciones(array $p, array $f): array
     {
         [$ini, $fin] = $this->limites($p);
@@ -480,7 +500,11 @@ class ReporteService extends BaseService
 
     // ── CU-70 Proyección de ingresos y disponibilidad ──────────────────────────
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $p período del reporte
+     * @param array<string, mixed> $f criterios del formulario
+     * @return array<string, mixed>
+     */
     private function proyeccion(array $p, array $f): array
     {
         $param = (new ParametroService($this->db))->vigente('Campanas');
@@ -557,7 +581,11 @@ class ReporteService extends BaseService
 
     // ── CU-71 Resultados de campañas ───────────────────────────────────────────
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $p período del reporte
+     * @param array<string, mixed> $f criterios del formulario
+     * @return array<string, mixed>
+     */
     private function campanas(array $p, array $f): array
     {
         [$ini, $fin] = $this->limites($p);
@@ -747,6 +775,7 @@ class ReporteService extends BaseService
     /**
      * Filtro de créditos por línea, estado, categoría de riesgo y cliente.
      *
+     * @param array<string, mixed> $f
      * @return array{0: string, 1: list<mixed>}
      */
     private function filtroCredito(array $f): array
@@ -790,7 +819,10 @@ class ReporteService extends BaseService
         return array_map('intval', array_column($b->limit(500)->get()->getResultArray(), 'id'));
     }
 
-    /** @return list<string> */
+    /**
+     * @param array<string, mixed> $f
+     * @return list<string>
+     */
     private function descripcionFiltros(array $f): array
     {
         $r = [];
@@ -816,6 +848,7 @@ class ReporteService extends BaseService
      *
      * @param list<array<string, mixed>> $filas
      * @param array<string, string|null> $medidas nombre => columna a sumar (null cuenta filas)
+     * @param array<string, mixed> $p
      * @return list<list<mixed>>
      */
     private function evolucion(array $p, array $filas, string $columnaFecha, array $medidas): array
@@ -832,6 +865,9 @@ class ReporteService extends BaseService
         return array_map(static fn ($k, $t) => [$t, ...array_map(static fn ($m, $col) => $acum[$k][$m] ?? ($col === null ? 0 : '0.00'), array_keys($medidas), $medidas)], array_keys($intervalos), $intervalos);
     }
 
+    /**
+     * @param array<string, mixed> $p
+     */
     private function enPeriodo(string $fecha, array $p, bool $convertir = true): bool
     {
         if ($fecha === '') {
@@ -852,7 +888,10 @@ class ReporteService extends BaseService
         return Time::parse($valor)->setTimezone(config('Sigccr')->zonaNegocio)->format('Y-m-d');
     }
 
-    /** @return array{0: string, 1: string} instantes UTC del inicio del período y del día siguiente a su fin */
+    /**
+     * @param array<string, mixed> $p
+     * @return array{0: string, 1: string} instantes UTC del inicio del período y del día siguiente a su fin
+     */
     private function limites(array $p): array
     {
         $zona = config('Sigccr')->zonaNegocio;
@@ -868,13 +907,20 @@ class ReporteService extends BaseService
         return (int) ((new ParametroService($this->db))->vigente('Campanas')['valores']['periodo_proyeccion_dias'] ?? 30);
     }
 
-    /** @return list<array<string, mixed>> */
+    /**
+     * @param list<mixed> $b
+     * @return list<array<string, mixed>>
+     */
     private function q(string $sql, array $b = []): array
     {
         return $this->db->query($sql, $b)->getResultArray();
     }
 
-    /** Valor de la columna t de la primera fila. */
+    /**
+     * Valor de la columna t de la primera fila.
+     *
+     * @param list<mixed> $b
+     */
     public function uno(string $sql, array $b = []): string
     {
         return (string) ($this->db->query($sql, $b)->getRowArray()['t'] ?? '0');

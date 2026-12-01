@@ -36,7 +36,7 @@ use Throwable;
  *   anterior;
  * - pre-registros del portal pendientes de validación y pedidos de los derechos del titular (Ley 25.326).
  *
- *   docker compose exec -e SIGCCR_DB_GRUPO=migraciones app php spark db:seed PresentacionSeeder
+ *   docker compose exec -u www-data -e SIGCCR_DB_GRUPO=migraciones app php spark db:seed PresentacionSeeder
  *
  * Todo pasa por los servicios del sistema, con sus reglas y su auditoría. Cada escenario es independiente: si una regla
  * lo rechaza (por ejemplo, porque la caja del Cajero ya está abierta), se informa y se sigue con el siguiente. Se puede
@@ -74,7 +74,7 @@ class PresentacionSeeder extends DemostracionSeeder
     public function run(): void
     {
         if (getenv('SIGCCR_DB_GRUPO') !== 'migraciones') {
-            CLI::error('Ejecutar con el grupo de migraciones: docker compose exec -e SIGCCR_DB_GRUPO=migraciones app php spark db:seed PresentacionSeeder');
+            CLI::error('Ejecutar con el grupo de migraciones: docker compose exec -u www-data -e SIGCCR_DB_GRUPO=migraciones app php spark db:seed PresentacionSeeder');
 
             return;
         }

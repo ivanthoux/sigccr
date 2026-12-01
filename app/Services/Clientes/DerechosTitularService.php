@@ -23,7 +23,11 @@ use DateTimeImmutable;
  */
 class DerechosTitularService extends BaseService
 {
-    /** Registra la solicitud de un cliente (portal o sucursal). Devuelve su identificador. */
+    /**
+     * Registra la solicitud de un cliente (portal o sucursal). Devuelve su identificador.
+     *
+     * @param array<string, mixed> $datos
+     */
     public function registrar(int $clienteId, array $datos, string $canal): int
     {
         $d = [

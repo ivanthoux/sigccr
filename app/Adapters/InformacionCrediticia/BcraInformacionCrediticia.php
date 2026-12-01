@@ -29,7 +29,11 @@ class BcraInformacionCrediticia implements InformacionCrediticiaInterface
     /** @var callable(string): array{status: int, body: string} */
     private $http;
 
-    /** Resumen de los intercambios de la última consulta, para intercambios_externos (sin datos del cliente). */
+    /**
+     * Resumen de los intercambios de la última consulta, para intercambios_externos (sin datos del cliente).
+     *
+     * @var list<array<string, mixed>>
+     */
     private array $intercambios = [];
 
     /**
