@@ -1285,7 +1285,7 @@ No encontró rutas del panel sin sesión o sin permiso, accesos a datos de otro 
 3. **PHPStan nivel 6 obligatorio**, sin línea base, también sobre `app/Controllers` y `app/Helpers`.
 4. D-41 se mantiene para el *pull request* que publica una versión.
 
-**Consecuencias.** Los flujos `nocturna.yml` y `despliegue.yml`, `tests/cobertura/` (traído de la medición del 23/11) y `tests/despliegue/`. Se corrigieron los 55 hallazgos de PHPStan: tipos de arrays en el PHPDoc y cuatro cambios de código sin efecto en el comportamiento. La prueba de actualización mostró que la sección 5.2 del manual técnico omitía `composer install`, que es necesario cuando la versión nueva trae otro `composer.lock`; se agregó. Las ejecuciones programadas usan los flujos tal como están en `main`, así que empiezan a correr cuando se publica la versión que los incluye.
+**Consecuencias.** Los flujos `nocturna.yml` y `despliegue.yml`, `tests/cobertura/` (traído de la medición del 23/11) y `tests/despliegue/`. Se corrigieron los 55 hallazgos de PHPStan: tipos de arrays en el PHPDoc y cinco cambios de código sin efecto en el comportamiento. La prueba de actualización mostró que la sección 5.2 del manual técnico omitía `composer install`, que es necesario cuando la versión nueva trae otro `composer.lock`; se agregó. Las ejecuciones programadas usan los flujos tal como están en `main`, así que empiezan a correr cuando se publica la versión que los incluye.
 
 **Justificación** (C8, C5). Lo que se verifica todas las noches no puede quedar desactualizado cinco días, y lo que el manual técnico promete se comprueba igual que el resto del sistema. El costo está fuera del horario de trabajo y no demora los *pull request* de cada día (D-41).
 
