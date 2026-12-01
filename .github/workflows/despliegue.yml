@@ -80,7 +80,8 @@ jobs:
         run: |
           destino="$(git rev-parse HEAD)"
           anterior="$PEDIDA"
-          [ -n "$anterior" ] || anterior="$(git tag --list 'v*' --sort=-v:refname | while read -r t; do git merge-base --is-ancestor "$t" "$destino" && [ "$(git rev-parse "$t^{commit}")" != "$destino" ] && echo "$t" && break; done)"
+          # Las versiones se etiquetan en main: la última etiqueta que no sea la propia revisión
+          [ -n "$anterior" ] || anterior="$(git tag --list 'v*' --sort=-v:refname | while read -r t; do [ "$(git rev-parse "$t^{commit}")" != "$destino" ] && echo "$t" && break; done)"
           echo "Actualización de $anterior a ${destino::7}"
           echo "DESTINO=$destino" >> "$GITHUB_ENV"; echo "ANTERIOR=$anterior" >> "$GITHUB_ENV"
           # Los scripts de esta versión se usan también sobre la anterior, que no los tiene
