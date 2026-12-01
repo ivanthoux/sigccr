@@ -5,7 +5,7 @@
  * (build/cobertura-e2e/*.gz) y escribe un Clover por conjunto: unitarias (Finanzas, Unitarias y Rutas),
  * + integración, + punta a punta. Uso: php tests/cobertura/unir.php
  */
-require 'vendor/autoload.php';
+require_once __DIR__ . '/../../vendor/autoload.php';
 
 use SebastianBergmann\CodeCoverage\CodeCoverage;
 use SebastianBergmann\CodeCoverage\Report\Clover;
@@ -14,12 +14,22 @@ use SebastianBergmann\CodeCoverage\Report\Text;
 use SebastianBergmann\CodeCoverage\Report\Thresholds;
 
 $raiz = getcwd() . '/';
-/** @var CodeCoverage $a */
-$a = include 'build/a.cov';
-(new Clover())->process($a, 'build/clover-unitarias.xml');
-if (is_file('build/b.cov')) {
-    $a->merge(include 'build/b.cov');
-}
+// Cada .cov de PHPUnit es un archivo PHP que devuelve la cobertura: se carga una vez y se copia para cada conjunto
+/** @var CodeCoverage $unitarias */
+$unitarias = require_once 'build/a.cov';
+/** @var CodeCoverage|null $integracion */
+$integracion = is_file('build/b.cov') ? require_once 'build/b.cov' : null;
+$copia = static fn (CodeCoverage $c): CodeCoverage => unserialize(serialize($c));
+$conjunto = static function () use ($unitarias, $integracion, $copia): CodeCoverage {
+    $a = $copia($unitarias);
+    if ($integracion !== null) {
+        $a->merge($copia($integracion));
+    }
+
+    return $a;
+};
+(new Clover())->process($copia($unitarias), 'build/clover-unitarias.xml');
+$a = $conjunto();
 (new Clover())->process($a, 'build/clover-phpunit.xml');
 
 // Líneas ejecutadas por la batería de punta a punta, con la ruta del contenedor traducida a la del repositorio
@@ -40,10 +50,7 @@ foreach ($archivos as $f) {
 echo 'Archivos de punta a punta: ' . count($archivos) . ', archivos de app/ ejecutados: ' . count($e2e) . PHP_EOL;
 
 // El informe de $a quedó en caché al escribir los Clover anteriores: se arma un objeto nuevo con los mismos datos
-$a = include 'build/a.cov';
-if (is_file('build/b.cov')) {
-    $a->merge(include 'build/b.cov');
-}
+$a = $conjunto();
 $datos = $a->getData();
 $lineas = $datos->lineCoverage();
 $soloE2e = [];

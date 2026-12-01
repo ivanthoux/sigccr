@@ -28,8 +28,7 @@ if (function_exists('pcov\start') && is_dir($sigccrDirCobertura) && !(PHP_SAPI =
             }
             if ($salida !== '') {
                 $destino = $sigccrDirCobertura . '/' . getmypid() . '-' . hrtime(true) . '.gz';
-                file_put_contents($destino, gzencode($salida, 1));
-                chmod($destino, 0644); // los procesos de copias usan umask(0007)
+                file_put_contents($destino, gzencode($salida, 1)); // el flujo los empaqueta con sudo
             }
         } catch (\Throwable) {
             // la medición nunca debe alterar la respuesta
