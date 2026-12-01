@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+### Seguridad
+- CodeIgniter 4.7.5 → 4.7.6: corrige cuatro avisos publicados el 01/11/2026 para versiones anteriores a 4.7.6 (inyección SQL con marcadores con nombre dentro de valores ya escapados, recorrido de rutas en `sanitize_filename()` y en el borrado de la caché de archivos, y omisión de la protección de asignación masiva en `Model::replace()`). La auditoría de dependencias del CI (`composer audit`) los detectó.
+
 ## [1.0.0] - 2026-11-30
 
 Entrega final del Trabajo Final. Cierre de la fase de Transición: los 108 casos de uso de los once subsistemas, verificados con las pruebas automáticas (cobertura de líneas del 89,1 %), la batería de punta a punta (254 de 254), las pruebas de rendimiento, usabilidad y seguridad, y un despliegue de prueba en un servidor limpio siguiendo el manual técnico.
