@@ -14,6 +14,7 @@ fi
 echo "== 1. Variables de los contenedores y certificado"
 cp .env.docker.example .env.docker
 sed -i -E "s|^MSSQL_SA_PASSWORD=.*|MSSQL_SA_PASSWORD=${SA}|; s|^MSSQL_PID=.*|MSSQL_PID=Express|" .env.docker
+mkdir -p docker/nginx/certs   # las versiones hasta la 1.0.0 no la crean
 sh docker/nginx/generar-certificado.sh
 
 echo "== 2. Imagen de PHP"
