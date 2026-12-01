@@ -7,6 +7,7 @@ namespace App\Services\Portal;
 use App\Exceptions\AccesoAjenoException;
 use App\Exceptions\ReglaNegocioException;
 use App\Libraries\Caja\CobroCuotas;
+use App\Libraries\Finanzas\Decimal;
 use App\Libraries\Portal\ReglasPortal;
 use App\Libraries\Solicitudes\EstadosSolicitud;
 use App\Services\BaseService;
@@ -99,7 +100,7 @@ class PortalService extends BaseService
     public function estadoCuenta(int $clienteId, bool $auditar = true): array
     {
         $obligaciones = (new CobroService($this->db))->obligaciones($clienteId);
-        /** @var list<array{vencimiento: string, dias_atraso: int}> $cuotas */
+        /** @var list<array{vencimiento: string, dias_atraso: int, conceptos: array<string, Decimal>}> $cuotas */
         $cuotas = array_merge(...array_map(static fn ($c) => $c['cuotas'], $obligaciones['creditos']) ?: [[]]);
         $creditos = $this->db->query(
             'SELECT c.id, c.numero, c.estado, c.capital, c.cantidad_cuotas, c.fecha_liquidacion, l.nombre AS linea, '
