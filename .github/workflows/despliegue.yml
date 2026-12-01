@@ -39,6 +39,9 @@ on:
         type: string
         default: ""
 
+permissions:
+  contents: read
+
 concurrency:
   group: despliegue-${{ github.ref }}
   cancel-in-progress: true
@@ -72,9 +75,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with: { ref: "${{ env.RAMA }}", fetch-depth: 0 }
       - name: Versiones
+        env:
+          PEDIDA: ${{ inputs.anterior }}
         run: |
           destino="$(git rev-parse HEAD)"
-          anterior="${{ inputs.anterior }}"
+          anterior="$PEDIDA"
           [ -n "$anterior" ] || anterior="$(git tag --list 'v*' --sort=-v:refname | while read -r t; do git merge-base --is-ancestor "$t" "$destino" && [ "$(git rev-parse "$t^{commit}")" != "$destino" ] && echo "$t" && break; done)"
           echo "Actualización de $anterior a ${destino::7}"
           echo "DESTINO=$destino" >> "$GITHUB_ENV"; echo "ANTERIOR=$anterior" >> "$GITHUB_ENV"
