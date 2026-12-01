@@ -15,3 +15,9 @@ docker-compose.override.yml
 build/
 .phpunit.cache/
 inicializar.log
+
+# Generadores de los entregables (K07): documento base, capturas y resultados, fuera del repositorio
+docs/entregables/base/
+docs/entregables/salida/
+docs/entregables/manual/img/
+__pycache__/
