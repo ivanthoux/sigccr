@@ -171,7 +171,8 @@ class CampanaService extends BaseService
      * Alternativas de financiación del cliente para una versión de condiciones (CU-87), sin registrarlas.
      *
      * @param array<string, mixed> $cliente
-     * @return list<array<string, mixed>>
+     * @return list<array{importe: Decimal, cuotas: int, viable: bool, motivo: ?string, pedida: bool,
+     *     primera_cuota: Decimal, total_a_pagar: Decimal, tea: Decimal, cftea: Decimal}>
      */
     private function alternativas(array $cliente, int $versionId, string $hoy): array
     {

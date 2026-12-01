@@ -7,6 +7,7 @@ namespace App\Services\Portal;
 use App\Exceptions\AccesoAjenoException;
 use App\Exceptions\ReglaNegocioException;
 use App\Libraries\Caja\CobroCuotas;
+use App\Libraries\Finanzas\Decimal;
 use App\Libraries\Portal\ReglasPortal;
 use App\Libraries\Solicitudes\EstadosSolicitud;
 use App\Services\BaseService;
@@ -31,7 +32,11 @@ class PortalService extends BaseService
     /** Créditos que se muestran en el estado de cuenta: los vigentes y los cerrados como antecedente. */
     private const CREDITOS_VIGENTES = ['Activo', 'EnMora'];
 
-    /** CU-45 paso 2: perfil del cliente, sin modificar sus datos ni su acceso. */
+    /**
+     * CU-45 paso 2: perfil del cliente, sin modificar sus datos ni su acceso.
+     *
+     * @return array<string, mixed>
+     */
     public function perfil(int $clienteId): array
     {
         $c = (new ClienteService($this->db))->obtener($clienteId);
@@ -95,6 +100,7 @@ class PortalService extends BaseService
     public function estadoCuenta(int $clienteId, bool $auditar = true): array
     {
         $obligaciones = (new CobroService($this->db))->obligaciones($clienteId);
+        /** @var list<array{vencimiento: string, dias_atraso: int, conceptos: array<string, Decimal>}> $cuotas */
         $cuotas = array_merge(...array_map(static fn ($c) => $c['cuotas'], $obligaciones['creditos']) ?: [[]]);
         $creditos = $this->db->query(
             'SELECT c.id, c.numero, c.estado, c.capital, c.cantidad_cuotas, c.fecha_liquidacion, l.nombre AS linea, '
@@ -246,7 +252,11 @@ class PortalService extends BaseService
         return (new PagoElectronicoService($this->db))->generarOrden(null, $clienteId, $seleccion, 'Portal');
     }
 
-    /** CU-49 paso 8 (A8): una orden propia con su medio de pago. */
+    /**
+     * CU-49 paso 8 (A8): una orden propia con su medio de pago.
+     *
+     * @return array<string, mixed>
+     */
     public function orden(int $clienteId, int $id): array
     {
         $this->propio('ordenes_pago_electronico', $id, $clienteId);

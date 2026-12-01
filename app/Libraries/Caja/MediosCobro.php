@@ -19,7 +19,7 @@ final class MediosCobro
     public const MEDIOS = ReglasCaja::MEDIOS_VENTANILLA;
 
     /**
-     * @param list<array{medio: string, importe: string, numero_operacion?: ?string}> $medios
+     * @param list<array{medio: string, importe: string, numero_operacion?: ?string}> $medios el controlador completa medio e importe
      * @param Decimal $importeACobrar importe que se imputará a las cuotas (mayor que cero y no mayor que el total exigible)
      *
      * @return array{errores: list<string>, medios: list<array{medio: string, importe: Decimal, recibido: Decimal, numero_operacion: string}>}
@@ -36,7 +36,7 @@ final class MediosCobro
         }
         foreach ($medios as $n => $m) {
             $fila = $n + 1;
-            $medio = Campos::texto($m['medio'] ?? '');
+            $medio = Campos::texto($m['medio']);
             if ($medio === 'Efectivo') {
                 $errores[] = "Medio {$fila}: no se reciben pagos en efectivo; el cliente paga por transferencia, depósito o tarjeta (RN-77).";
                 continue;

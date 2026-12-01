@@ -95,7 +95,12 @@ final class ReglasRegimen
         return implode("\r\n", $lineas) . "\r\n";
     }
 
-    /** Distribución de los deudores por situación (1 a 5): cantidad y saldo. @return array<int, array{0: int, 1: string}> */
+    /**
+     * Distribución de los deudores por situación (1 a 5): cantidad y saldo.
+     *
+     * @param list<array<string, mixed>> $deudores
+     * @return array<int, array{0: int, 1: string}>
+     */
     public static function porSituacion(array $deudores): array
     {
         $r = [];

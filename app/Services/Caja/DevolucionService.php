@@ -337,7 +337,11 @@ class DevolucionService extends BaseService
         (new AuditoriaService($this->db))->registrar('saldos-favor.ejecutar-devolucion', self::OBJETO, (int) $a['id'], 'Exitoso', 'Devolución completada.', ['importe' => (string) $a['importe'], 'destino' => $a['destino']]);
     }
 
-    /** Fallida, Vencida o Anulada: el importe vuelve a estar disponible (RN-73). */
+    /**
+     * Fallida, Vencida o Anulada: el importe vuelve a estar disponible (RN-73).
+     *
+     * @param array<string, mixed> $a
+     */
     private function liberar(array $a): void
     {
         $s = $this->bloquear('saldos_a_favor', [(int) $a['saldo_a_favor_id']])[0];

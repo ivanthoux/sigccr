@@ -252,7 +252,8 @@ class ContratoService extends BaseService
                 if ($f['error'] !== null) {
                     $errores['fecha_recepcion'] = $f['error'];
                 }
-                if ($errores !== [] || $doc === null) {
+                // Sin documento válido ya hay un error de 'constancia', así que $errores no está vacío
+                if ($errores !== []) {
                     throw new ValidacionException($errores, 'RN-78');
                 }
                 $tipo = $this->db->table('tipos_documentacion')->select('id')->where('codigo', Contrato::TIPO_DOCUMENTO)->get()->getRow();

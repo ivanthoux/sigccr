@@ -120,7 +120,8 @@ class SimulacionService extends BaseService
      */
     public function simular(int $clienteId, int $lineaId, string $importe, string $cuotas, ?int $usuarioId): int
     {
-        return $this->transaccion(function () use ($clienteId, $lineaId, $importe, $cuotas, $usuarioId): int {
+        // $usuarioId no se guarda en la simulación: la auditoría registra al usuario de la sesión
+        return $this->transaccion(function () use ($clienteId, $lineaId, $importe, $cuotas): int {
             // El bloqueo de la línea serializa la simulación con una suspensión concurrente (A3, RN-16)
             if ($this->bloquear('lineas_credito', [$lineaId]) === []) {
                 throw new ReglaNegocioException('La línea de crédito no existe.');
@@ -251,6 +252,9 @@ class SimulacionService extends BaseService
         return $this->versionesVigentes($lineaId)[0] ?? null;
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     private function versionesVigentes(?int $lineaId = null): array
     {
         $filas = $this->db->query(

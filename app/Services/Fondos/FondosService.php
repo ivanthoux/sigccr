@@ -114,7 +114,11 @@ class FondosService extends BaseService
         $this->db->query("DECLARE @r INT; EXEC @r = sp_getapplock @Resource = 'sigccr:fondos', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000; SELECT @r AS r;");
     }
 
-    /** Reserva o compromiso vigente de una solicitud (RN-41), o null. */
+    /**
+     * Reserva o compromiso vigente de una solicitud (RN-41), o null.
+     *
+     * @return array<string, mixed>|null
+     */
     public function afectacionVigente(int $solicitudId): ?array
     {
         return $this->db->query(

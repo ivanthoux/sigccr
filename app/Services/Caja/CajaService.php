@@ -44,7 +44,11 @@ class CajaService extends BaseService
         )->getResultArray();
     }
 
-    /** CU-80 pasos 4 a 6 (A1, A2). */
+    /**
+     * CU-80 pasos 4 a 6 (A1, A2).
+     *
+     * @param array<string, mixed> $datos
+     */
     public function registrar(array $datos): int
     {
         $v = ReglasCaja::validarCaja($datos);

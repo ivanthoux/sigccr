@@ -609,6 +609,10 @@ class ClienteService extends BaseService
         );
     }
 
+    /**
+     * @param array<string, mixed> $d
+     * @return array<string, mixed>
+     */
     private function datosSubclase(array $d): array
     {
         $nulo = static fn (string $v): ?string => $v === '' ? null : $v;

@@ -126,7 +126,11 @@ class RegimenService extends BaseService
         return $r;
     }
 
-    /** Paso 6: contenido del archivo para descargar; la descarga queda auditada. @return array{nombre: string, contenido: string} */
+    /**
+     * Paso 6: contenido del archivo para descargar; la descarga queda auditada.
+     *
+     * @return array{nombre: string, contenido: string}
+     */
     public function archivo(int $id, int $usuarioId): array
     {
         $r = $this->db->query('SELECT periodo, version, CONVERT(VARCHAR(MAX), archivo, 1) AS archivo_hex FROM dbo.regimenes_informativos WHERE id = ?', [$id])->getRowArray();

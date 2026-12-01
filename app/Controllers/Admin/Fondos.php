@@ -70,7 +70,7 @@ class Fondos extends BaseController
         try {
             $operacion();
         } catch (ReglaNegocioException $e) {
-            return redirect()->route('fondos.movimientos')->with('error', $e->getMessage())->with('errores', $e instanceof \App\Exceptions\ValidacionException ? $e->errores : [])->with('movimiento', $id);
+            return redirect()->route('fondos.movimientos')->with('error', $e->getMessage())->with('errores', $e instanceof \App\Exceptions\ValidacionException ? $e->errores : [])->with('movimiento', (string) $id);
         }
 
         return redirect()->route('fondos.movimientos')->with('exito', $exito);

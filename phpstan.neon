@@ -1,4 +1,4 @@
-# Análisis estático (RNF-05)
+# Análisis estático (RNF-05). Obligatorio en el CI desde K05: nivel 6 sin hallazgos ni línea base.
 parameters:
     level: 6
     paths:
@@ -7,6 +7,8 @@ parameters:
         - app/Adapters
         - app/Commands
         - app/Filters
+        - app/Controllers
+        - app/Helpers
     bootstrapFiles:
         - vendor/codeigniter4/framework/system/Test/bootstrap.php
     scanDirectories:
