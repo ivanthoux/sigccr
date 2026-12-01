@@ -1,36 +1,55 @@
-# SIG-CCR · Arquitectura ejecutable
+# SIG-CCR · Sistema Integral de Gestión de Créditos, Cobranzas y Refinanciación
 
 [![CI](https://github.com/ivanthoux/sigccr/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/ivanthoux/sigccr/actions/workflows/ci.yml)
+[![Calidad nocturna](https://github.com/ivanthoux/sigccr/actions/workflows/nocturna.yml/badge.svg)](https://github.com/ivanthoux/sigccr/actions/workflows/nocturna.yml)
+[![Despliegue](https://github.com/ivanthoux/sigccr/actions/workflows/despliegue.yml/badge.svg)](https://github.com/ivanthoux/sigccr/actions/workflows/despliegue.yml)
 
-Sistema Integral de Gestión de Créditos, Cobranzas y Refinanciación. Este repositorio contiene la **arquitectura ejecutable** de la actividad 6 del cronograma (hito de fin de Elaboración, 27/10/2026): entorno Docker, esquema de la base de datos, componentes base y motor financiero con sus pruebas.
+Sistema web para una entidad financiera no bancaria: otorgamiento de créditos con evaluación crediticia, caja y cobranzas, morosidad, refinanciación, campañas, portal de autogestión de clientes, reportes de gestión, copias de seguridad y auditoría. Es el Trabajo Final de la carrera, desarrollado con el Proceso Unificado (UP/RUP) y una arquitectura MVC por servicios.
 
-Stack: PHP 8.3 · CodeIgniter 4 (4.6 o posterior; el appstarter instala la última 4.x) · SQL Server 2022 · Bootstrap 5 · Docker (WSL 2 en desarrollo, Docker Engine en producción).
+**Versión 1.0.0**, entregada el 30/11/2026: los 108 casos de uso de los once subsistemas, 86 tablas en SQL Server y las pruebas automáticas de la tabla de [Pruebas](#pruebas).
 
-## Contenido
+Stack: PHP 8.3 · CodeIgniter 4.7 · SQL Server 2022 (CU28) · Bootstrap 5.3 · Docker (WSL 2 en desarrollo, Docker Engine en producción) · Playwright y Apache JMeter para las pruebas.
 
-| Ruta | Contenido | Referencia |
-|---|---|---|
-| `docker-compose.yml`, `docker/` | Contenedores web (Nginx), app (PHP-FPM), scheduler (cron) y db (SQL Server) | 4.4.5, RNF-04 |
-| `app/Libraries/Finanzas/` | Motor financiero: decimal BCMath, amortización francesa, calendario de cuotas, punitorios, TEA y CFTEA, capacidad de pago, imputación, cancelación anticipada, refinanciación, modelo de evaluación, horas hábiles | RN-29, RN-34 a RN-35, RN-49 a RN-53, RN-63, RN-67 a RN-70, RNF-15 |
-| `tests/unit/Finanzas/` | 52 pruebas con los casos de referencia | RNF-15 |
-| `tests/referencia/` | Cálculo independiente en Python de los valores esperados y catálogo de casos | Plan preventivo de R3 |
-| `app/Database/Migrations/`, `app/Database/Sql/` | Una migración por subsistema (70 tablas), generadas desde la especificación del modelo de datos | 4.3 |
-| `app/Database/Seeds/` | Roles, tipos de documentación, parámetros iniciales y Administrador inicial | 3.5.1 |
-| `app/Services/` | Servicio base transaccional (transacciones, UPDLOCK, `version_fila`), auditoría, alertas, parámetros versionados | 4.4.2, RN-24, RN-45, RN-46 |
-| `app/Commands/` | Comando base de procesos programados (`sp_getapplock`, `ejecuciones_proceso`, transacción por elemento, fechas omitidas) y `sigccr:verificar-entorno` | RNF-10, R8 |
-| `app/Filters/`, `app/Config/Filters.php` | Sesión, permisos por ruta, límite de intentos por IP, mantenimiento del portal, HTTPS y CSRF | RNF-01, RNF-11, RNF-12, RN-62 |
-| `app/Adapters/` | Interfaces de integración y simuladores (BCRA, pasarela, correo) | RNF-05, RNF-08, RNF-09 |
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [docs/manual_tecnico.md](docs/manual_tecnico.md) | Instalación, configuración, despliegue y actualización en producción, copias de seguridad, procesos programados y operación. |
+| [docs/decisiones.md](docs/decisiones.md) | Registro de decisiones de análisis y diseño (D-01 en adelante), con su contexto y justificación. |
+| [docs/pruebas/](docs/pruebas/) | Pruebas funcionales de cada iteración y la integral, rendimiento, usabilidad y accesibilidad, y el acta del despliegue de prueba. |
+| [docs/seguridad/](docs/seguridad/) | Listas de comprobación OWASP ASVS 5.0 nivel 1 y Ley 25.326, y política de dependencias. |
+| [docs/modelo-datos/](docs/modelo-datos/) | Especificación del modelo de datos (`spec.py`), generador de las migraciones y diagramas entidad-relación. |
+| [docs/diseno/](docs/diseno/) | Arquitectura, diagramas de secuencia y de estados, y la revisión de los diagramas. |
+| [docs/inventario_artefactos_rup.md](docs/inventario_artefactos_rup.md) | Artefactos del proceso y dónde está cada uno. |
+| [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) | Cambios por versión; ramas, commits y versiones. |
+
+El documento del Trabajo Final, el manual de usuario, el diccionario de datos y el Plan de pruebas se entregan aparte, en formato Word y PDF.
+
+## Contenido del repositorio
+
+| Ruta | Contenido |
+|---|---|
+| `app/Controllers/` | Panel (`Admin/`), portal de clientes (`Portal/`), API de notificaciones de pago y estado del sistema. Sin reglas de negocio: un método de servicio por operación (RNF-05). |
+| `app/Services/` | Casos de uso por subsistema, con transacciones, bloqueos y `version_fila` (RN-24), auditoría y alertas. |
+| `app/Libraries/` | Reglas de negocio sin acceso a datos: motor financiero (`Finanzas/`: BCMath, sistema francés, TEA y CFTEA, punitorios, capacidad de pago, refinanciación), validación, evaluación, caja, cartera, campañas y reportes. |
+| `app/Adapters/` | Servicios externos detrás de interfaces, con simulador: Central de Deudores y padrón del BCRA, correo SMTP y pasarela de pagos (solo simulador en esta versión). |
+| `app/Commands/` | Procesos programados (evaluación, punitorios, vencimientos, campañas, conciliación, copias, régimen informativo) y `sigccr:verificar-entorno`. |
+| `app/Filters/` | Sesión, permisos por ruta y rol, límite de intentos, mantenimiento del portal, HTTPS y CSRF. |
+| `app/Database/` | 37 migraciones generadas desde `docs/modelo-datos/spec.py` y las semillas (roles, permisos, parámetros, Administrador inicial, demostración y rendimiento). |
+| `app/Views/` | Vistas Bootstrap 5 del panel, del portal, de los correos y de los documentos imprimibles. |
+| `docker/`, `docker-compose.yml` | Contenedores `web` (Nginx), `app` (PHP-FPM), `scheduler` (cron) y `db` (SQL Server); `mailpit` opcional para el correo de desarrollo. |
+| `tests/` | Pruebas de todos los niveles (ver [Pruebas](#pruebas)) y el cálculo de referencia independiente en Python (`tests/referencia/`). |
 
 ## Instalación en desarrollo (Windows + WSL 2)
 
-Requisitos: Docker Desktop con integración WSL 2, y el repositorio clonado **dentro del sistema de archivos de WSL** (por ejemplo `~/proyectos/sigccr`), no en `/mnt/c`, para que el montaje sea rápido.
+Requisitos: Docker Desktop con integración WSL 2, y el repositorio clonado **dentro del sistema de archivos de WSL** (por ejemplo `~/proyectos/sigccr`), no en `/mnt/c`, para que el montaje sea rápido. Para producción, seguir el [manual técnico](docs/manual_tecnico.md) (sección 5).
 
 ```bash
 # 1. Variables de los contenedores y certificado de desarrollo
 cp .env.docker.example .env.docker          # editar MSSQL_SA_PASSWORD (sin $, comillas ni espacios)
 sh docker/nginx/generar-certificado.sh
 
-# 2. Construir la imagen de PHP (incluye msodbcsql18, sqlsrv, pdo_sqlsrv y bcmath)
+# 2. Imagen de PHP (incluye msodbcsql18, sqlsrv, pdo_sqlsrv, bcmath y pcov)
 docker compose build
 
 # 3. Estructura de CodeIgniter 4, dependencias y .env
@@ -38,12 +57,12 @@ docker compose run --rm --no-deps app bash docker/bootstrap.sh
 #    editar .env: database.default.password (sigccr_app) y database.migraciones.password (sigccr_owner);
 #    database.copias.password (sigccr_copias, copias de seguridad) la genera inicializar.sh si queda vacía
 
-# 4. Levantar los servicios
+# 4. Servicios
 docker compose up -d
 docker compose ps                           # esperar a que db figure como healthy
 
-# 5. Inicializar y verificar todo en un paso: base e inicios de sesión, migraciones, datos semilla,
-#    Administrador inicial (pide sus datos), verificar-entorno, pruebas del motor financiero y /estado
+# 5. Inicializar y verificar en un paso: base e inicios de sesión, migraciones, semillas, Administrador inicial
+#    (pide sus datos o los toma de SIGCCR_ADMIN_*), verificar-entorno, pruebas del motor financiero y /estado
 docker compose exec app bash docker/inicializar.sh
 ```
 
@@ -88,68 +107,63 @@ Las direcciones que simulan errores de envío (`falla.transitoria@…`, `falla.d
 - *404 de Nginx en todas las páginas* (incluso `/estado`) después de `git pull` o de cambiar de rama: el contenedor web quedó apuntando a la carpeta `public/` anterior. Recrear los contenedores de la aplicación (la base no se toca): `docker compose up -d --force-recreate web app scheduler`. Conviene hacerlo siempre después de un `git pull`.
 - *Cache unable to write to writable/cache*: el volumen de `writable/` se recreó vacío. Desde esta versión el contenedor lo prepara al arrancar: `docker compose up -d --force-recreate app scheduler`.
 
-Para producción se usan las mismas imágenes; cambian `.env.docker` (`MSSQL_PID=Express`), `.env` (`CI_ENVIRONMENT = production`, credenciales y adaptadores reales) y el certificado de Nginx (RNF-04).
+## Pruebas
 
-## Criterios del hito del 27/10 (2.2.2)
+| Nivel | Cantidad | Cómo se ejecuta | Dónde corre |
+|---|---|---|---|
+| Unitarias: reglas, validación y seguridad, sin base de datos | 358 | `composer test:unitarias` | CI, en cada *pull request* |
+| … de ellas, motor financiero (casos de referencia de RNF-15) | 79 | `composer test:finanzas`; `composer cobertura` exige 90 % de líneas | CI |
+| Rutas (autorización de cada ruta con cada rol) | 48 | `vendor/bin/phpunit --testsuite Rutas` | CI |
+| Integración contra SQL Server (D-51) | 3.383 | `docker compose exec app composer test:integracion` | CI |
+| Punta a punta con Playwright | 254 | `bash tests/e2e/ejecutar.sh` (opciones abajo) | PR a `main`, todas las noches y a pedido |
+| Cobertura global de líneas de `app/` | 89,3 % (01/12) | Flujo *Calidad nocturna*: los tres niveles unidos, mínimo 88 % | Todas las noches |
+| Instalación, actualización y vuelta atrás | Manual técnico 3, 5.1 a 5.3 | `tests/despliegue/` (instalar, actualizar, verificar) | Flujo *Despliegue* |
+| Rendimiento (RNF-03, RNF-06, RNF-07, RNF-10) | Apache JMeter | `tests/rendimiento/ejecutar.sh` | Flujo *Rendimiento*, a pedido |
+| Análisis estático | PSR-12 y PHPStan nivel 6, sin hallazgos | `composer cs` y `composer stan` | CI (obligatorio) |
 
-| Criterio | Cómo se verifica |
-|---|---|
-| Contenedores en funcionamiento | `docker compose ps`: web, app, scheduler y db en estado *running* / *healthy* |
-| Conexión de CodeIgniter con SQL Server, transacciones, DECIMAL y datetimeoffset (R8) | `php spark sigccr:verificar-entorno` sin fallas |
-| Esquema completo | `php spark migrate:status -g migraciones`: 9 migraciones; el verificador informa 70 tablas |
-| Motor financiero validado por sus pruebas | `composer test:finanzas` en verde y `composer cobertura` con al menos 90 % de líneas (RNF-15) |
-| Punta a punta navegador → Nginx → PHP → SQL Server | `https://localhost/estado` responde 200 con `"base_de_datos": "conectada"` |
+Los valores esperados del motor financiero se recalculan de forma independiente con `python3 tests/referencia/casos_referencia.py`. `tests/_local/` es un ejecutor mínimo para correr esas pruebas sin Composer ni BCMath; en el proyecto se usa PHPUnit.
 
-## Pruebas del motor financiero
+**Integración (D-51).** Verifica cada campo de cada formulario con cada clase de dato de su tipo y los controles comunes de cada operación (sesión, permiso, token CSRF, versión de fila, identificadores) contra SQL Server. `tests/feature/preparar_base.sh` recrea la base `sigccr_pruebas` en cada ejecución: la base de desarrollo no se toca. Un caso suelto: `vendor/bin/phpunit -c phpunit.xml.dist --testsuite Integracion --filter IN-09`.
 
-```bash
-composer test:finanzas                 # PHPUnit (en el contenedor)
-python3 tests/referencia/casos_referencia.py   # recalcula los valores esperados de forma independiente
-php tests/_local/run.php               # ejecutor mínimo sin Composer (usa un reemplazo de BCMath en PHP puro)
-```
-
-`tests/_local/` existe solo para ejecutar las pruebas en un entorno sin Composer ni BCMath; en el proyecto se usa PHPUnit.
-
-## Pruebas de integración (D-51)
-
-```bash
-docker compose exec app composer test:integracion    # recrea sigccr_pruebas y ejecuta la suite Integracion
-docker compose exec app vendor/bin/phpunit -c phpunit.xml.dist --testsuite Integracion --filter IN-09   # un caso
-```
-
-Verifican cada campo de cada formulario con cada clase de dato de su tipo (vacío, enviado como lista, código HTML o SQL, límites de largo, formatos alternativos, valores fuera de catálogo, fechas imposibles, importes y porcentajes límite) y los controles comunes de cada operación (sesión, permiso, token CSRF, versión de fila, identificadores), contra SQL Server. El catálogo de campos y las clases de datos están en el Anexo B del plan de pruebas; cada prueba lleva el identificador de su caso (IN-xx) y la clase (por ejemplo, `IN-09 · cuit_cuil · CUI-04 verificador incorrecto`).
-
-`tests/feature/preparar_base.sh` borra y vuelve a crear la base `sigccr_pruebas` en cada ejecución, aplica las migraciones y carga las semillas. Las pruebas se conectan con el usuario de la aplicación (`sigccr_app`) y, en el entorno de pruebas, `Config\Database` dirige todos los grupos a `sigccr_pruebas`: la base de desarrollo no se toca. La integración continua las ejecuta en cada *pull request* con SQL Server como servicio.
-
-## Pruebas de punta a punta
+**Punta a punta.**
 
 ```bash
 bash tests/e2e/ejecutar.sh                 # todas, con la base vacía
 bash tests/e2e/ejecutar.sh --grep R-01     # solo los casos que coinciden
 E2E_CONSERVAR=1 bash tests/e2e/ejecutar.sh # deja la pila levantada al terminar
+E2E_CAPTURAS=1 bash tests/e2e/ejecutar.sh  # además genera las capturas del manual de usuario
 ```
 
-Levanta una pila aparte (proyecto `sigccr_e2e`, puertos 18080 y 18443) con SQL Server vacío, aplica las migraciones y las semillas, crea el Administrador `admin@prueba.local` y recorre con Playwright el circuito de la prueba funcional integral (`docs/pruebas/prueba_funcional_integral_1_a_4.md`). Cada prueba lleva el identificador de su caso (R-xxx). El informe con las capturas de cada paso queda en `tests/e2e/informe/index.html`. No toca los contenedores ni la base del entorno de desarrollo. La integración continua la ejecuta en cada *pull request* y publica el informe como artefacto.
+Levanta una pila aparte (proyecto `sigccr_e2e`, puertos 18080 y 18443) con SQL Server vacío y recorre el circuito de la prueba funcional integral (`docs/pruebas/prueba_funcional_integral_1_a_4.md`); cada prueba lleva el identificador de su caso (R-xxx o I-xx). El informe con las capturas queda en `tests/e2e/informe/index.html`.
+
+## Integración continua
+
+| Flujo | Cuándo | Qué hace |
+|---|---|---|
+| `ci.yml` | Cada *push* a `main` o `develop` y cada *pull request* | Auditoría de dependencias, PSR-12, PHPStan, motor financiero con cobertura, unitarias, rutas e integración contra SQL Server. |
+| `e2e.yml` | *Pull request* a `main` y a pedido (D-41) | Batería de punta a punta; a pedido, publica las capturas del manual en la rama `capturas-manual`. |
+| `nocturna.yml` | Todas las noches sobre `develop` y a pedido (D-66) | Batería de punta a punta y cobertura global con su mínimo; si existe el secreto `SONAR_TOKEN`, envía la cobertura a SonarCloud. |
+| `despliegue.yml` | Cambios en lo que interviene en la instalación, todos los lunes y a pedido (D-66) | Instalación limpia en modo producción, actualización desde la última versión publicada con datos y copia previa, y vuelta atrás. |
+| `rendimiento.yml` | A pedido y cuando cambian sus pruebas | Pruebas de carga y concurrencia; publica los resultados en la rama `rendimiento-resultados`. |
+
+SonarCloud analiza cada *pull request*. Para que también reciba la cobertura (K04): crear un token en SonarCloud, guardarlo como secreto `SONAR_TOKEN` del repositorio y desactivar el análisis automático del proyecto en SonarCloud (*Administration → Analysis Method*).
 
 ## Actualizar la versión de SQL Server (D-62)
 
 La imagen está fija en una actualización acumulativa (hoy `2022-CU28-ubuntu-22.04`) para que el entorno no cambie solo. Para actualizarla: elegir la etiqueta nueva en <https://mcr.microsoft.com/v2/mssql/server/tags/list>, cambiarla en `docker-compose.yml` y en `.github/workflows/ci.yml`, abrir el *pull request* y esperar que pasen la integración, la prueba de punta a punta y, antes de publicar, la de rendimiento. En el equipo de desarrollo: `docker compose pull db && docker compose up -d db`.
 
-## Conexión cifrada con SQL Server
-
-El controlador ODBC 18 exige un certificado de confianza para cifrar la conexión. En desarrollo la conexión viaja por la red interna de Docker sin cifrar (`database.default.encrypt = false`). Para cifrarla: configurar un certificado TLS en SQL Server (`mssql-conf set network.tlscert/tlskey`), agregar su autoridad a la imagen `app` (`/usr/local/share/ca-certificates` + `update-ca-certificates`) y poner `encrypt = true`.
+La conexión cifrada con SQL Server y el certificado TLS de producción están en el [manual técnico](docs/manual_tecnico.md) (4.3 y 4.4).
 
 ## Seguimiento del proyecto
 
 - Tareas: [issues](https://github.com/ivanthoux/sigccr/issues), agrupadas en un [hito por fase](https://github.com/ivanthoux/sigccr/milestones) del cronograma (2.2).
-- Instalación, despliegue, copias y operación en producción: [docs/manual_tecnico.md](docs/manual_tecnico.md).
 - Flujo de trabajo, ramas y versiones: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Decisiones de diseño: [docs/decisiones.md](docs/decisiones.md).
 - Cambios por versión: [CHANGELOG.md](CHANGELOG.md).
 
 ## Convenciones
 
-- PSR-12 (`composer cs`) y PHPStan nivel 6 (`composer stan`), RNF-05.
+- PSR-12 (`composer cs`) y PHPStan nivel 6 (`composer stan`), obligatorios en el CI (RNF-05).
 - Importes siempre como cadenas o `Decimal`, nunca `float` (RNF-15). El controlador `sqlsrv` devuelve los decimales como texto y puede omitir el cero inicial (`.5`); `Decimal::of()` lo admite.
 - Instantes en UTC (`DATETIMEOFFSET`), fechas de negocio en America/Argentina/Buenos_Aires (3.5.1).
 - Los controladores no contienen reglas de negocio: llaman a un método de servicio por operación (RNF-05).
