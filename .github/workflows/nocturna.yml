@@ -17,6 +17,9 @@ on:
       - tests/cobertura/**
       - tests/e2e/docker-compose.cobertura.yml
 
+permissions:
+  contents: read
+
 concurrency:
   group: calidad-nocturna-${{ github.ref }}
   cancel-in-progress: true
@@ -185,6 +188,9 @@ jobs:
           php -d memory_limit=4G tests/cobertura/unir.php | head -14
           python3 tests/cobertura/resumen.py | tee build/resumen.txt
       - name: Resumen y mínimo
+        env:
+          INTEGRACION: ${{ needs.integracion.result }}
+          PUNTA_A_PUNTA: ${{ needs.e2e.result }}
         run: |
           {
             echo "## Cobertura global de líneas de app/"
@@ -195,8 +201,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           total="$(grep '^COB|TOTAL|' build/resumen.txt | cut -d'|' -f7)"
           echo "Cobertura global: ${total} % (mínimo ${COBERTURA_MINIMA} %)"
-          [ "${{ needs.integracion.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] \
-            || { echo "::warning::Falta un nivel (integración: ${{ needs.integracion.result }}, punta a punta: ${{ needs.e2e.result }}): la cobertura es parcial"; exit 0; }
+          [ "$INTEGRACION" = success ] && [ "$PUNTA_A_PUNTA" = success ] \
+            || { echo "::warning::Falta un nivel (integración: $INTEGRACION, punta a punta: $PUNTA_A_PUNTA): la cobertura es parcial"; exit 0; }
           awk -v t="$total" -v m="$COBERTURA_MINIMA" 'BEGIN { exit !(t >= m) }' \
             || { echo "::error::La cobertura global (${total} %) bajó del mínimo (${COBERTURA_MINIMA} %)"; exit 1; }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2

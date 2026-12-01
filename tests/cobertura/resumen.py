@@ -13,7 +13,10 @@ def lineas(clover):
     return d
 
 conj = {'unitarias': lineas('build/clover-unitarias.xml'), 'phpunit': lineas('build/clover-phpunit.xml'), 'total': lineas('build/clover-total.xml')}
-e2e = {f: set(ls) for f, ls in json.load(open('build/e2e-lineas.json')).items()} if os.path.exists('build/e2e-lineas.json') else {}
+e2e = {}
+if os.path.exists('build/e2e-lineas.json'):
+    with open('build/e2e-lineas.json', encoding='utf-8') as fh:
+        e2e = {f: set(ls) for f, ls in json.load(fh).items()}
 base = conj['total']
 agg = collections.defaultdict(lambda: collections.Counter())
 for f, ls in base.items():
