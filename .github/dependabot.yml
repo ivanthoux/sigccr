@@ -1,9 +1,12 @@
 # Actualización de dependencias (OWASP ASVS 5.0 V15.1.1 y V15.2.1; docs/seguridad/politica_dependencias.md).
 # Dependabot abre un pull request por semana con las actualizaciones y otro, de inmediato, por cada aviso de seguridad.
+# Los abre contra develop (target-branch), como cualquier cambio: hasta el 01/12 iban a main y develop quedaba atrás
+# (CodeIgniter 4.7.6 llegó a main el 25/11 por #220 y a develop recién el 01/12 por #241).
 version: 2
 updates:
   - package-ecosystem: composer
     directory: /
+    target-branch: develop
     schedule:
       interval: weekly
       day: monday
@@ -14,6 +17,7 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: develop
     schedule:
       interval: weekly
       day: monday
@@ -21,6 +25,7 @@ updates:
 
   - package-ecosystem: docker
     directory: /docker/php
+    target-branch: develop
     schedule:
       interval: weekly
       day: monday
@@ -28,6 +33,7 @@ updates:
 
   - package-ecosystem: npm
     directory: /tests/e2e
+    target-branch: develop
     schedule:
       interval: weekly
       day: monday

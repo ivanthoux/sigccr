@@ -146,7 +146,7 @@ Levanta una pila aparte (proyecto `sigccr_e2e`, puertos 18080 y 18443) con SQL S
 | `despliegue.yml` | Cambios en lo que interviene en la instalación, todos los lunes y a pedido (D-66) | Instalación limpia en modo producción, actualización desde la última versión publicada con datos y copia previa, y vuelta atrás. |
 | `rendimiento.yml` | A pedido y cuando cambian sus pruebas | Pruebas de carga y concurrencia; publica los resultados en la rama `rendimiento-resultados`. |
 
-SonarCloud analiza cada *pull request*. Para que también reciba la cobertura (K04): crear un token en SonarCloud, guardarlo como secreto `SONAR_TOKEN` del repositorio y desactivar el análisis automático del proyecto en SonarCloud (*Administration → Analysis Method*).
+SonarCloud analiza cada *pull request*. Con el secreto `SONAR_TOKEN` el análisis pasa al CI: `ci.yml` analiza los *pull request* y `main`, y la Calidad nocturna analiza `develop` con la cobertura global. Para activarlo: crear un token en SonarCloud, guardarlo como secreto `SONAR_TOKEN` del repositorio y desactivar el análisis automático del proyecto (*Administration → Analysis Method*). La configuración está en `sonar-project.properties`.
 
 ## Actualizar la versión de SQL Server (D-62)
 
