@@ -27,7 +27,9 @@ v05() {
     local r; r="$(docker compose exec -T app php spark migrate:status -g migraciones)" || return 1; echo "$r" | tail -n 4
     echo "$r" | grep -qE '[0-9]{4}-[0-9]{2}-[0-9]{2}' && ! echo "$r" | grep -qE '\|[[:space:]]*---[[:space:]]*\|'
 }
-v11() { docker compose exec -T scheduler sh -c 'pgrep -x cron > /dev/null && test -s /etc/cron.d/sigccr'; }
+v11() {   # la imagen no trae pgrep: se busca el proceso cron en /proc
+    docker compose exec -T scheduler sh -c 'test -s /etc/cron.d/sigccr && for c in /proc/[0-9]*/comm; do [ "$(cat "$c" 2>/dev/null)" = cron ] && exit 0; done; exit 1'
+}
 v12() { ! docker compose config | grep -qE 'published: "?1433"?'; }
 v13() {
     local p c b

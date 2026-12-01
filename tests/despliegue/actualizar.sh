@@ -8,7 +8,7 @@ cd "${SIGCCR_RAIZ:-$(dirname "$0")/../..}"   # SIGCCR_RAIZ: el repositorio, si e
 DESTINO="$1"; ANTERIOR="$2"
 SA="$(grep -E '^MSSQL_SA_PASSWORD=' .env.docker | cut -d= -f2-)"
 sql() { docker compose exec -T db /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$SA" -d sigccr -h -1 -W -b -Q "SET NOCOUNT ON; $1"; }
-CONTEO="SELECT CONCAT((SELECT COUNT(*) FROM clientes), '/', (SELECT COUNT(*) FROM creditos), '/', (SELECT COUNT(*) FROM cuotas), '/', (SELECT COUNT(*) FROM solicitudes_credito), '/', (SELECT COUNT(*) FROM auditoria))"
+CONTEO="SELECT CONCAT((SELECT COUNT(*) FROM clientes), '/', (SELECT COUNT(*) FROM creditos), '/', (SELECT COUNT(*) FROM cuotas), '/', (SELECT COUNT(*) FROM solicitudes_credito), '/', (SELECT COUNT(*) FROM registros_auditoria))"
 recrear() {
     docker compose build
     docker compose up -d --force-recreate web app scheduler
