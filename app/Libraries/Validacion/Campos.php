@@ -272,6 +272,28 @@ final class Campos
         return $dv === 11 ? 0 : ($dv === 10 ? null : $dv);
     }
 
+    /**
+     * Primer error de cada campo de un validador que arma, por campo, la lista de sus controles en orden (null si el
+     * control pasa).
+     *
+     * @param array<string, list<?string>> $controles campo => controles
+     * @return array<string, string> campo => mensaje
+     */
+    public static function primerError(array $controles): array
+    {
+        $errores = [];
+        foreach ($controles as $campo => $resultados) {
+            foreach ($resultados as $m) {
+                if ($m !== null) {
+                    $errores[$campo] = $m;
+                    break;
+                }
+            }
+        }
+
+        return $errores;
+    }
+
     /** Texto de motivo de una operación (auditoría): entre 5 y 1000 caracteres. */
     public static function motivo(string $valor, int $maximo = 1000): ?string
     {

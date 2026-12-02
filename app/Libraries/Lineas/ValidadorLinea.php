@@ -91,16 +91,46 @@ final class ValidadorLinea
      */
     public static function validar(array $d, array $codigosDocumentacion, string $hoy, bool $alta = true): array
     {
-        $r = [];
-        if ($alta) {
-            $r['codigo'] = [
-                Campos::obligatorio($d['codigo'], 'la identificación de la línea'),
-                $d['codigo'] !== '' && preg_match('/^[A-Z0-9][A-Z0-9_\-]{1,19}$/', $d['codigo']) !== 1 ? 'La identificación admite de 2 a 20 letras, números, guiones o guiones bajos.' : null,
-            ];
-        }
-        $r['nombre'] = [Campos::obligatorio($d['nombre'], 'el nombre'), Campos::largoMaximo($d['nombre'], 100, 'el nombre')];
-        $r['descripcion'] = [Campos::largoMaximo($d['descripcion'], 500, 'la descripción')];
+        // Cada grupo devuelve, por campo, sus controles en orden; se informa el primero que falla (K12)
+        return Campos::primerError(
+            ($alta ? self::identificacion($d) : []) + self::nombre($d) + self::tasas($d) + self::gastoAdministrativo($d) + self::montos($d) + self::cuotas($d)
+            + self::tiposCliente($d) + self::categorias($d, $codigosDocumentacion) + self::vigencia($d, $hoy),
+        );
+    }
 
+    /**
+     * @param array<string, mixed> $d
+     * @return array<string, list<?string>>
+     */
+    private static function identificacion(array $d): array
+    {
+        return ['codigo' => [
+            Campos::obligatorio($d['codigo'], 'la identificación de la línea'),
+            $d['codigo'] !== '' && preg_match('/^[A-Z0-9][A-Z0-9_\-]{1,19}$/', $d['codigo']) !== 1 ? 'La identificación admite de 2 a 20 letras, números, guiones o guiones bajos.' : null,
+        ]];
+    }
+
+    /**
+     * @param array<string, mixed> $d
+     * @return array<string, list<?string>>
+     */
+    private static function nombre(array $d): array
+    {
+        return [
+            'nombre' => [Campos::obligatorio($d['nombre'], 'el nombre'), Campos::largoMaximo($d['nombre'], 100, 'el nombre')],
+            'descripcion' => [Campos::largoMaximo($d['descripcion'], 500, 'la descripción')],
+        ];
+    }
+
+    /**
+     * TNA y gasto de otorgamiento (D-54, O-01).
+     *
+     * @param array<string, mixed> $d
+     * @return array<string, list<?string>>
+     */
+    private static function tasas(array $d): array
+    {
+        $r = [];
         $r['tna'] = [
             Campos::obligatorio($d['tna_texto'], 'la TNA'),
             $d['tna_texto'] !== '' && $d['tna'] === null ? 'Ingrese la TNA en porcentaje, por ejemplo 65 o 65,5.' : null,
@@ -114,6 +144,19 @@ final class ValidadorLinea
             // D-54: hasta 50 %; antes se admitía hasta 99,9999 % y con el IVA no quedaba neto para desembolsar (H-24, H-25)
             $d['gasto_otorgamiento_pct'] !== null && Decimal::of($d['gasto_otorgamiento_pct'])->compare('0.5') > 0 ? 'El gasto de otorgamiento no puede superar el 50 % del capital.' : null,
         ];
+
+        return $r;
+    }
+
+    /**
+     * Gasto administrativo por cuota: importe fijo o porcentaje del capital (D-28, O-03).
+     *
+     * @param array<string, mixed> $d
+     * @return array<string, list<?string>>
+     */
+    private static function gastoAdministrativo(array $d): array
+    {
+        $r = [];
         $r['tipo_gasto_administrativo'] = [($d['tipo_gasto_valido'] ?? true) ? null : 'Seleccione cómo se cobra el gasto administrativo.'];
         $r['gasto_administrativo_cuota'] = $d['tipo_gasto_administrativo'] === 'Porcentual' ? [] : [
             Campos::obligatorio($d['gasto_administrativo_texto'], 'el gasto administrativo por cuota (0 si no tiene)'),
@@ -126,7 +169,18 @@ final class ValidadorLinea
             $d['gasto_administrativo_pct'] !== null && Decimal::of($d['gasto_administrativo_pct'])->compare('0.1') > 0 ? 'El gasto administrativo no puede superar el 10 % del capital por cuota.' : null,
         ];
 
-        // D-09 / RN-76: importe mínimo y máximo prestable de la línea
+        return $r;
+    }
+
+    /**
+     * Importe mínimo y máximo prestable (D-09, RN-14, RN-76).
+     *
+     * @param array<string, mixed> $d
+     * @return array<string, list<?string>>
+     */
+    private static function montos(array $d): array
+    {
+        $r = [];
         $r['monto_minimo'] = [
             Campos::obligatorio($d['monto_minimo_texto'], 'el importe mínimo prestable'),
             $d['monto_minimo_texto'] !== '' && $d['monto_minimo'] === null ? 'Ingrese un importe válido, por ejemplo 300.000,00.' : null,
@@ -138,6 +192,19 @@ final class ValidadorLinea
             $d['monto_minimo'] !== null && $d['monto_maximo'] !== null && Decimal::of($d['monto_minimo'])->compare($d['monto_maximo']) >= 0
                 ? 'El importe máximo debe ser mayor que el mínimo (RN-14, D-23).' : null,
         ];
+
+        return $r;
+    }
+
+    /**
+     * Cantidad mínima y máxima de cuotas (RN-14).
+     *
+     * @param array<string, mixed> $d
+     * @return array<string, list<?string>>
+     */
+    private static function cuotas(array $d): array
+    {
+        $r = [];
         $r['cuotas_minimas'] = [$d['cuotas_minimas'] === null || $d['cuotas_minimas'] < 1 ? 'Ingrese la cantidad mínima de cuotas (al menos 1).' : null];
         $r['cuotas_maximas'] = [
             $d['cuotas_maximas'] === null || $d['cuotas_maximas'] < 1 ? 'Ingrese la cantidad máxima de cuotas.' : null,
@@ -145,6 +212,18 @@ final class ValidadorLinea
             $d['cuotas_minimas'] !== null && $d['cuotas_maximas'] !== null && $d['cuotas_minimas'] >= $d['cuotas_maximas'] ? 'La cantidad máxima de cuotas debe ser mayor que la mínima (RN-14, D-23).' : null,
         ];
 
+        return $r;
+    }
+
+    /**
+     * Tipos de cliente admitidos con sus condiciones de edad o antigüedad.
+     *
+     * @param array<string, mixed> $d
+     * @return array<string, list<?string>>
+     */
+    private static function tiposCliente(array $d): array
+    {
+        $r = [];
         $r['tipos_cliente'] = [!$d['admite_persona_humana'] && !$d['admite_persona_juridica'] ? 'Seleccione al menos un tipo de cliente admitido.' : null];
         if ($d['admite_persona_humana']) {
             $r['edad_minima'] = [
@@ -161,6 +240,19 @@ final class ValidadorLinea
             $r['antiguedad_minima_meses'] = [$d['antiguedad_texto'] !== '' && $d['antiguedad_minima_meses'] === null ? 'Ingrese la antigüedad mínima en meses.' : null];
         }
 
+        return $r;
+    }
+
+    /**
+     * Categorías de ingresos admitidas y su documentación exigida (CU-16 A3, D-14).
+     *
+     * @param array<string, mixed> $d
+     * @param list<string> $codigosDocumentacion
+     * @return array<string, list<?string>>
+     */
+    private static function categorias(array $d, array $codigosDocumentacion): array
+    {
+        $r = [];
         $admitidas = [];
         if ($d['admite_persona_humana']) {
             $admitidas += RequisitosDocumentales::CATEGORIAS['PersonaHumana'];
@@ -173,18 +265,16 @@ final class ValidadorLinea
             $d['categorias'] === [] ? 'Seleccione al menos una categoría de ingresos admitida.' : null,
             $invalidas !== [] ? 'Hay categorías de ingresos que no corresponden a los tipos de cliente admitidos.' : null,
         ];
-        // CU-16 A3: cada categoría admitida debe tener documentación exigida
+        // CU-16 A3: cada categoría admitida debe tener documentación exigida; D-14: el documento de identidad es el
+        // mínimo de toda línea (en una empresa, el del representante)
         $sinDocumentos = [];
-        foreach ($d['categorias'] as $cat) {
-            $docs = array_intersect($d['requisitos'][$cat] ?? [], $codigosDocumentacion);
-            if ($docs === []) {
-                $sinDocumentos[] = $admitidas[$cat] ?? $cat;
-            }
-        }
-        // D-14: el documento de identidad es el mínimo de toda línea (en una empresa, el del representante)
         $sinIdentidad = [];
         foreach ($d['categorias'] as $cat) {
-            if (!in_array('DOC_IDENTIDAD', $d['requisitos'][$cat] ?? [], true)) {
+            $requisitos = $d['requisitos'][$cat] ?? [];
+            if (array_intersect($requisitos, $codigosDocumentacion) === []) {
+                $sinDocumentos[] = $admitidas[$cat] ?? $cat;
+            }
+            if (!in_array('DOC_IDENTIDAD', $requisitos, true)) {
                 $sinIdentidad[] = $admitidas[$cat] ?? $cat;
             }
         }
@@ -193,6 +283,18 @@ final class ValidadorLinea
             $sinIdentidad !== [] ? 'El documento de identidad es obligatorio en todas las categorías; falta en: ' . implode(', ', $sinIdentidad) . '.' : null,
         ];
 
+        return $r;
+    }
+
+    /**
+     * Período de vigencia (RN-14).
+     *
+     * @param array<string, mixed> $d
+     * @return array<string, list<?string>>
+     */
+    private static function vigencia(array $d, string $hoy): array
+    {
+        $r = [];
         $r['vigencia_inicio'] = [
             Campos::obligatorio($d['vigencia_inicio_texto'], 'la fecha de inicio de vigencia'),
             $d['vigencia_inicio_texto'] !== '' && $d['vigencia_inicio'] === null ? 'Ingrese una fecha válida (dd/mm/aaaa).' : null,
@@ -204,17 +306,7 @@ final class ValidadorLinea
             $d['vigencia_fin'] !== null && $d['vigencia_fin'] < $hoy ? 'La fecha de fin de vigencia ya pasó.' : null,
         ];
 
-        $errores = [];
-        foreach ($r as $campo => $resultados) {
-            foreach ($resultados as $m) {
-                if ($m !== null) {
-                    $errores[$campo] = $m;
-                    break;
-                }
-            }
-        }
-
-        return $errores;
+        return $r;
     }
 
     /** Porcentaje ("65", "65,5", "2.25 %") a tanto por uno con hasta 12 decimales; null si no es válido. */

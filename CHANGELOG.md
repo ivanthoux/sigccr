@@ -10,6 +10,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - La Calidad nocturna informa los archivos con más sentencias sin cubrir (K09).
 
 ### Cambiado
+- Menor complejidad cognitiva (K12): `ValidadorLinea::validar`, `ValidadorCliente::validar` y `ComparadorLineas::comparar` se dividen en grupos de controles, con `Campos::primerError` común, y `ClienteService::registrar` separa la validación del alta, el registro del cliente y la cuenta del portal. Un contraste con 20.000 combinaciones de datos por validador y 400 comparaciones dio los mismos resultados que antes.
 - PHPUnit 12 y PHP_CodeSniffer 4 (K14); los proveedores de datos usan el atributo `#[DataProvider]`.
 - `geografia:importar` y `copias:descifrar` terminan con código de salida 1 ante un error, para que un script o una tarea programada lo detecte.
 
