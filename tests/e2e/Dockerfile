@@ -1,6 +1,6 @@
 # Ejecutor de las pruebas de punta a punta: Playwright con sus navegadores y el cliente de Docker, para ejecutar
 # comandos de spark dentro del contenedor app (correos simulados y procesos del Temporizador).
-FROM mcr.microsoft.com/playwright:v1.49.1-noble
+FROM mcr.microsoft.com/playwright:v1.65.1-noble
 COPY --from=docker:27-cli /usr/local/bin/docker /usr/local/bin/docker
 WORKDIR /e2e
 COPY package.json package-lock.json ./
