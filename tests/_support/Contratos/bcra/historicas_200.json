@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "results": {
+    "identificacion": 20123456786,
+    "denominacion": "PEREZ ANA MARIA",
+    "periodos": [
+      {
+        "periodo": "202410",
+        "entidades": [
+          { "entidad": "BANCO DE LA NACION ARGENTINA", "situacion": 1, "monto": 59.0, "enRevision": false, "procesoJud": false },
+          { "entidad": "TARJETA NARANJA S.A.U.", "situacion": 3, "monto": 125.5, "enRevision": false, "procesoJud": false }
+        ]
+      },
+      {
+        "periodo": "202409",
+        "entidades": [
+          { "entidad": "BANCO DE LA NACION ARGENTINA", "situacion": 1, "monto": 61.0, "enRevision": false, "procesoJud": false },
+          { "entidad": "TARJETA NARANJA S.A.U.", "situacion": 2, "monto": 120.3, "enRevision": false, "procesoJud": false }
+        ]
+      },
+      {
+        "periodo": "202408",
+        "entidades": [
+          { "entidad": "BANCO DE LA NACION ARGENTINA", "situacion": 1, "monto": 63.0, "enRevision": false, "procesoJud": false }
+        ]
+      }
+    ]
+  }
+}

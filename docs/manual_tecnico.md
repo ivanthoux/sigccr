@@ -300,6 +300,7 @@ Rotar `cron.log` y los registros de la aplicación según el espacio disponible 
 | Motor financiero | `docker compose exec app composer test:finanzas` |
 | Cobertura del motor financiero (mínimo 90 %) | `docker compose exec app composer cobertura` |
 | Integración contra SQL Server | `docker compose exec app composer test:integracion` |
+| … con el contrato SMTP contra Mailpit (K11) | `docker compose --profile correo up -d mailpit` y `docker compose exec -e MAILPIT_URL=http://mailpit:8025 app composer test:integracion` (sin `MAILPIT_URL` esas pruebas se omiten) |
 | Punta a punta con navegador | `bash tests/e2e/ejecutar.sh` (pila aparte, no toca la base de desarrollo) |
 | Rendimiento | Flujo *Rendimiento* de GitHub Actions o `bash tests/rendimiento/ejecutar.sh` |
 | Estilo y análisis estático | `composer cs` y `composer stan` |
