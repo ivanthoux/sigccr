@@ -10,6 +10,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - La Calidad nocturna informa los archivos con más sentencias sin cubrir (K09).
 
 ### Cambiado
+- Las validaciones y reglas de la refinanciación que no dependen de la base (condiciones de la simulación, resolución, aceptación y cancelación) pasan de `RefinanciacionService` a `App\Libraries\Cartera\ReglasRefinanciacion`, con sus pruebas unitarias (K09). El comportamiento no cambia.
 - PHPUnit 12 y PHP_CodeSniffer 4 (K14); los proveedores de datos usan el atributo `#[DataProvider]`.
 - `geografia:importar` y `copias:descifrar` terminan con código de salida 1 ante un error, para que un script o una tarea programada lo detecte.
 
