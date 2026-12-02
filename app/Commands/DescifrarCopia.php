@@ -18,20 +18,20 @@ use Throwable;
  */
 class DescifrarCopia extends BaseCommand
 {
+    use ArgumentosDeConsola;
+
     protected $group = 'SIG-CCR';
     protected $name = 'copias:descifrar';
     protected $description = 'Descifra una copia de seguridad descargada (CU-62).';
     protected $usage = 'copias:descifrar <copia.sccr> <destino.zip>';
 
-    public function run(array $params): void
+    public function run(array $params): int
     {
-        // spark cambia el directorio de trabajo a public/: las rutas relativas se toman desde la raíz del proyecto
-        $absoluta = static fn (string $r): string => $r === '' || preg_match('#^([A-Za-z]:)?[\\\\/]#', $r) === 1 ? $r : ROOTPATH . $r;
-        [$origen, $destino] = [$absoluta($params[0] ?? ''), $absoluta($params[1] ?? '')];
+        [$origen, $destino] = [self::rutaDelProyecto((string) ($params[0] ?? '')), self::rutaDelProyecto((string) ($params[1] ?? ''))];
         if ($origen === '' || $destino === '' || !is_file($origen)) {
             CLI::error('Uso: php spark ' . $this->usage);
 
-            return;
+            return EXIT_ERROR;
         }
         try {
             CLI::write('SHA-256 de la copia: ' . hash_file('sha256', $origen));
@@ -39,6 +39,10 @@ class DescifrarCopia extends BaseCommand
             CLI::write("Copia descifrada en {$destino}.", 'green');
         } catch (Throwable $e) {
             CLI::error($e->getMessage());
+
+            return EXIT_ERROR;
         }
+
+        return EXIT_SUCCESS;
     }
 }
