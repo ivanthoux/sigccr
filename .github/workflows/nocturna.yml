@@ -198,6 +198,12 @@ jobs:
             echo "| Área | Sentencias | Unitarias % | + Integración % | Solo punta a punta % | Total % |"
             echo "|---|---|---|---|---|---|"
             grep '^COB|' build/resumen.txt | tail -n +2 | sed 's/^COB|/| /; s/|/ | /g; s/$/ |/'
+            echo
+            echo "### Archivos con más sentencias sin cubrir"
+            echo
+            echo "| Archivo | Sentencias | Sin cubrir | Total % | Unitarias % |"
+            echo "|---|---|---|---|---|"
+            grep '^ARCH|' build/resumen.txt | tail -n +2 | sed 's/^ARCH|/| /; s/|/ | /g; s/$/ |/'
           } >> "$GITHUB_STEP_SUMMARY"
           total="$(grep '^COB|TOTAL|' build/resumen.txt | cut -d'|' -f7)"
           echo "Cobertura global: ${total} % (mínimo ${COBERTURA_MINIMA} %)"
