@@ -49,7 +49,7 @@ jobs:
         run: |
           python3 tests/cobertura/configurar.py && mkdir -p build
           php -d memory_limit=2G vendor/bin/phpunit -c phpunit.cobertura.xml --testsuite Finanzas,Unitarias,Rutas --coverage-php build/a.cov --no-progress
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with: { name: cov-unitarias, path: build/a.cov, retention-days: 7 }
 
   integracion:
@@ -119,7 +119,7 @@ jobs:
           composer dump-autoload --quiet
           bash tests/feature/preparar_base.sh
           php -d memory_limit=3G vendor/bin/phpunit -c phpunit.cobertura.xml --testsuite Integracion --coverage-php build/b.cov --no-progress
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with: { name: cov-integracion, path: build/b.cov, retention-days: 7, if-no-files-found: ignore }
 
@@ -143,12 +143,12 @@ jobs:
         run: |
           echo "Archivos de cobertura: $(ls build/cobertura-e2e | wc -l)"
           sudo tar -czf build/e2e.tgz -C build cobertura-e2e && sudo chown "$(id -u)" build/e2e.tgz
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with: { name: cov-e2e, path: build/e2e.tgz, retention-days: 7 }
       - name: Informe de la batería
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: informe-e2e-nocturna
           path: |
@@ -205,7 +205,7 @@ jobs:
             || { echo "::warning::Falta un nivel (integración: $INTEGRACION, punta a punta: $PUNTA_A_PUNTA): la cobertura es parcial"; exit 0; }
           awk -v t="$total" -v m="$COBERTURA_MINIMA" 'BEGIN { exit !(t >= m) }' \
             || { echo "::error::La cobertura global (${total} %) bajó del mínimo (${COBERTURA_MINIMA} %)"; exit 1; }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with: { name: cobertura-global, path: "build/clover-*.xml\nbuild/resumen.txt\nbuild/html", retention-days: 14 }
       - name: Análisis de SonarCloud con la cobertura (solo si el secreto SONAR_TOKEN existe)
