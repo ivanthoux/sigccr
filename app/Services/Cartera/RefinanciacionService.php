@@ -7,6 +7,7 @@ namespace App\Services\Cartera;
 use App\Exceptions\ReglaNegocioException;
 use App\Exceptions\ValidacionException;
 use App\Libraries\Cartera\DeudaRefinanciable;
+use App\Libraries\Cartera\ReglasRefinanciacion;
 use App\Libraries\Finanzas\Decimal;
 use App\Libraries\Finanzas\Plan;
 use App\Libraries\Finanzas\Refinanciacion;
@@ -92,7 +93,7 @@ class RefinanciacionService extends BaseService
         return $this->transaccion(function () use ($usuarioId, $clienteId, $creditoIds, $tasaTexto, $cuotasTexto): int {
             $creditos = $this->creditosAdmitidos($clienteId, $creditoIds);
             $limites = $this->limites();
-            [$tasa, $n] = $this->condiciones($tasaTexto, $cuotasTexto, $limites);
+            [$tasa, $n] = ReglasRefinanciacion::condiciones($tasaTexto, $cuotasTexto, $limites);
             $hoy = $this->hoyNegocio();
             $ids = array_map(static fn ($c) => (int) $c['id'], $creditos);
             (new PunitorioService($this->db))->devengarCuotas(array_map(static fn ($q) => (int) $q['id'], $this->impagas($this->cuotasDe($ids))), $hoy);
@@ -194,12 +195,7 @@ class RefinanciacionService extends BaseService
             $hoy = $this->hoyNegocio();
             (new PunitorioService($this->db))->devengarCuotas(array_map(static fn ($q) => (int) $q['id'], $this->impagas($this->cuotasDe($creditoIds))), $hoy);
             $actuales = $this->cuotasDe($creditoIds);
-            $variaciones = DeudaRefinanciable::variaciones($guardadas, $actuales, (string) $s['fecha_corte']);
-            foreach ($creditos as $c) {
-                if ($c['estado'] !== 'EnMora') {
-                    $variaciones[] = "El crédito {$c['numero']} ya no está en mora.";
-                }
-            }
+            $variaciones = [...DeudaRefinanciable::variaciones($guardadas, $actuales, (string) $s['fecha_corte']), ...ReglasRefinanciacion::creditosFueraDeMora($creditos)];
             if ($variaciones !== []) {
                 throw new ReglaNegocioException('La deuda cambió desde la simulación: genere una nueva (A2). ' . implode(' ', $variaciones), 'RN-36');
             }
@@ -361,16 +357,7 @@ class RefinanciacionService extends BaseService
     {
         $fundamento = Campos::texto($fundamentoTexto);
         $decision = Campos::texto($decision);
-        $errores = [];
-        if (!in_array($decision, ['Aprobada', 'Rechazada', 'Observada'], true)) {
-            $errores['decision'] = 'Seleccione Aprobar, Rechazar u Observar.';
-        }
-        if (($e = Campos::motivo($fundamento)) !== null) {
-            $errores['fundamento'] = $decision === 'Aprobada' ? 'Indique el fundamento de la aprobación (al menos 5 caracteres).' : $e;
-        }
-        if ($errores !== []) {
-            throw new ValidacionException($errores, 'RN-36');
-        }
+        ReglasRefinanciacion::validarResolucion($decision, $fundamento);
 
         return $this->transaccion(function () use ($gerenteId, $id, $version, $decision, $fundamento): array {
             $p = $this->propuestaBloqueada($id, $version);
@@ -397,7 +384,7 @@ class RefinanciacionService extends BaseService
                 $this->observar($p, $fundamento, false);
                 $mensaje = 'La propuesta quedó Observada: su corrección requiere una nueva versión con un nuevo plazo y una nueva resolución (A4).';
             } else {
-                $estado = $decision === 'Aprobada' ? 'AprobadaPendienteAceptacion' : 'Rechazada';
+                $estado = ReglasRefinanciacion::estadoResuelto($decision);
                 $this->actualizarConVersion(self::OBJETO, $id, (int) $p['version_fila'], ['estado' => $estado]);
                 if ($estado === 'AprobadaPendienteAceptacion') {
                     $alertas->generar('Operativa', "La propuesta de refinanciación N.º {$p['numero']} fue aprobada y espera la aceptación del cliente.", 'Registrar la aceptación y aplicar la refinanciación antes de su vencimiento (CU-74).', null, (int) $p['usuario_id'], self::OBJETO, $id);
@@ -408,7 +395,7 @@ class RefinanciacionService extends BaseService
             }
             (new AuditoriaService($this->db))->registrar('refinanciaciones.resolver', self::OBJETO, $id, 'Exitoso', $fundamento, ['numero' => (int) $p['numero'], 'version' => (int) $p['version'], 'decision' => $decision]);
 
-            return ['ok' => true, 'estado' => $decision === 'Aprobada' ? 'AprobadaPendienteAceptacion' : $decision, 'mensaje' => $mensaje];
+            return ['ok' => true, 'estado' => ReglasRefinanciacion::estadoResuelto($decision), 'mensaje' => $mensaje];
         });
     }
 
@@ -444,29 +431,14 @@ class RefinanciacionService extends BaseService
         $fecha = Campos::fecha($fechaTexto);
         $medio = Campos::texto($medioTexto);
         $observaciones = Campos::texto($observacionesTexto);
-        $errores = [];
-        if ($fecha === null || $fecha > $this->hoyNegocio()) {
-            $errores['fecha_constancia'] = 'Ingrese la fecha de la aceptación del cliente (no posterior a hoy).';
-        }
-        // H-16: largos en unidades de NVARCHAR
-        if ($medio === '' || Campos::largo($medio) > 100) {
-            $errores['medio'] = 'Indique el medio de la aceptación (hasta 100 caracteres).';
-        }
-        if (Campos::largo($observaciones) > 500) {
-            $errores['observaciones'] = 'Las observaciones admiten hasta 500 caracteres.';
-        }
-        if ($errores !== []) {
-            throw new ValidacionException($errores, 'RN-37');
-        }
+        ReglasRefinanciacion::validarAceptacion($fecha, $medio, $observaciones, $this->hoyNegocio());
 
         return $this->transaccion(function () use ($usuarioId, $id, $version, $fecha, $medio, $observaciones): array {
             $p = $this->propuestaBloqueada($id, $version);
             if ($p['estado'] !== 'AprobadaPendienteAceptacion') {
                 throw new ReglaNegocioException('Solo se aplica una propuesta aprobada y pendiente de la aceptación del cliente (estado actual: ' . self::ESTADOS[$p['estado']] . ').');
             }
-            if ($fecha < substr(Time::parse((string) $p['fecha_registro'])->setTimezone(config('Sigccr')->zonaNegocio)->format('Y-m-d'), 0, 10)) {
-                throw new ValidacionException(['fecha_constancia' => 'La aceptación no puede ser anterior al registro de la propuesta.'], 'RN-37');
-            }
+            ReglasRefinanciacion::validarFechaAceptacion((string) $fecha, Time::parse((string) $p['fecha_registro'])->setTimezone(config('Sigccr')->zonaNegocio)->format('Y-m-d'));
             $r = $this->revalidar($p);
             if ($r['vencida']) {
                 $this->vencer($p);
@@ -541,33 +513,15 @@ class RefinanciacionService extends BaseService
      */
     public function cancelar(int $usuarioId, string $rol, int $id, int $version, string $motivoTexto, string $fechaTexto, string $medioTexto): array
     {
-        $tipo = match ($rol) {
-            'AnalistaCredito' => 'Desistimiento',
-            'Gerente' => 'Administrativa',
-            default => throw new ReglaNegocioException('Solo el Analista de Crédito o el Gerente pueden cancelar una propuesta.'),
-        };
+        $tipo = ReglasRefinanciacion::tipoCancelacion($rol);
         $motivo = Campos::texto($motivoTexto);
         $medio = Campos::texto($medioTexto);
         $fecha = $tipo === 'Desistimiento' ? Campos::fecha($fechaTexto) : null;
-        $errores = [];
-        if (($e = Campos::motivo($motivo, 500)) !== null) {
-            $errores['motivo'] = $e;
-        }
-        if ($tipo === 'Desistimiento') {
-            if ($fecha === null || $fecha > $this->hoyNegocio()) {
-                $errores['fecha_desistimiento'] = 'Ingrese la fecha de la constancia de desistimiento (no posterior a hoy).';
-            }
-            if ($medio === '' || Campos::largo($medio) > 100) {
-                $errores['medio_desistimiento'] = 'Indique el medio por el que el cliente desistió (hasta 100 caracteres).';
-            }
-        }
-        if ($errores !== []) {
-            throw new ValidacionException($errores, 'RN-36');
-        }
+        ReglasRefinanciacion::validarCancelacion($tipo, $motivo, $fecha, $medio, $this->hoyNegocio());
 
         return $this->transaccion(function () use ($usuarioId, $id, $version, $tipo, $motivo, $fecha, $medio): array {
             $p = $this->propuestaBloqueada($id, $version);
-            if (!in_array($p['estado'], [...self::VIGENTES, 'Observada'], true)) {
+            if (!ReglasRefinanciacion::cancelable((string) $p['estado'])) {
                 throw new ReglaNegocioException('La propuesta está ' . mb_strtolower(self::ESTADOS[$p['estado']]) . ': no puede cancelarse (A1, A3).', 'RN-36');
             }
             if (in_array($p['estado'], self::VIGENTES, true) && !$this->vigente((string) $p['vence'])) {
@@ -650,12 +604,7 @@ class RefinanciacionService extends BaseService
         }
         (new PunitorioService($this->db))->devengarCuotas(array_map(static fn ($q) => (int) $q['id'], $this->impagas($this->cuotasDe($creditoIds))), $this->hoyNegocio());
         $actuales = $this->cuotasDe($creditoIds, true);
-        $variaciones = DeudaRefinanciable::variaciones($guardadas, $actuales, (string) $p['fecha_corte']);
-        foreach ($creditos as $c) {
-            if ($c['estado'] !== 'EnMora') {
-                $variaciones[] = "El crédito {$c['numero']} ya no está en mora (" . $c['estado'] . ').';
-            }
-        }
+        $variaciones = [...DeudaRefinanciable::variaciones($guardadas, $actuales, (string) $p['fecha_corte']), ...ReglasRefinanciacion::creditosFueraDeMora($creditos, true)];
 
         return [
             'vencida' => false, 'variaciones' => $variaciones, 'actuales' => $actuales, 'creditos' => $creditos,
@@ -722,37 +671,6 @@ class RefinanciacionService extends BaseService
         }
 
         return $creditos;
-    }
-
-    /**
-     * @param array{id: int, tasa_minima: string, tasa_maxima: string, cuotas_maximas: int} $limites
-     * @return array{0: Decimal, 1: int}
-     */
-    private function condiciones(string $tasaTexto, string $cuotasTexto, array $limites): array
-    {
-        $t = str_replace(',', '.', str_replace([' ', '%'], '', trim($tasaTexto)));
-        $n = trim($cuotasTexto);
-        $errores = [];
-        if (preg_match('/^\d{1,3}(\.\d{1,4})?$/', $t) !== 1) {
-            $errores['tasa'] = 'Ingrese la TNA en porcentaje, por ejemplo 48 o 48,5.';
-        }
-        if (!ctype_digit($n) || (int) $n < 1) {
-            $errores['cuotas'] = 'Ingrese una cantidad de cuotas mayor que cero.';
-        }
-        if ($errores === []) {
-            $tasa = Decimal::of($t)->div(100);
-            if ($tasa->compare($limites['tasa_minima']) < 0 || $tasa->compare($limites['tasa_maxima']) > 0) {
-                $errores['tasa'] = 'La TNA debe estar entre ' . $this->pct($limites['tasa_minima']) . ' y ' . $this->pct($limites['tasa_maxima']) . ' (RN-70, A2).';
-            }
-            if ((int) $n > $limites['cuotas_maximas']) {
-                $errores['cuotas'] = "La cantidad de cuotas no puede superar {$limites['cuotas_maximas']} (RN-70, A2).";
-            }
-        }
-        if ($errores !== []) {
-            throw new ValidacionException($errores, 'RN-70');
-        }
-
-        return [Decimal::of($t)->div(100), (int) $n];
     }
 
     /** @return array{id: int, tasa_minima: string, tasa_maxima: string, cuotas_maximas: int} */
@@ -882,10 +800,5 @@ class RefinanciacionService extends BaseService
     private function vigente(string $vence): bool
     {
         return (new DateTimeImmutable($vence))->getTimestamp() > time();
-    }
-
-    private function pct(string $tasa): string
-    {
-        return rtrim(rtrim(number_format((float) $tasa * 100, 2, ',', '.'), '0'), ',') . ' %';
     }
 }

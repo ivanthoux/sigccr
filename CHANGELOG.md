@@ -8,13 +8,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Pruebas de los comandos auxiliares (K10): `copias:descifrar` y `sigccr:correos` en las unitarias, `geografia:importar` en las de integración (archivo, descarga y errores).
 - Casos de punta a punta I-98 (copia fallida, CU-61 A3, con alerta A5) e I-99 (falla de la restauración con recuperación del estado anterior, CU-63 A4); I-90 (sin copia previa, CU-63 A3) pasa a ser automático.
 - La Calidad nocturna informa los archivos con más sentencias sin cubrir (K09).
+- Pruebas de contrato de los adaptadores (K11): la Central de Deudores del BCRA (información crediticia y padrón) con peticiones HTTP reales contra un doble que responde las respuestas grabadas del catálogo del BCRA, y el envío por SMTP de la cola de comunicaciones contra Mailpit, que el CI levanta en las pruebas de integración.
 
 ### Cambiado
+- Las validaciones y reglas de la refinanciación que no dependen de la base (condiciones de la simulación, resolución, aceptación y cancelación) pasan de `RefinanciacionService` a `App\Libraries\Cartera\ReglasRefinanciacion`, con sus pruebas unitarias (K09). El comportamiento no cambia.
 - Menor complejidad cognitiva (K12): `ValidadorLinea::validar`, `ValidadorCliente::validar` y `ComparadorLineas::comparar` se dividen en grupos de controles, con `Campos::primerError` común, y `ClienteService::registrar` separa la validación del alta, el registro del cliente y la cuenta del portal. Un contraste con 20.000 combinaciones de datos por validador y 400 comparaciones dio los mismos resultados que antes.
 - PHPUnit 12 y PHP_CodeSniffer 4 (K14); los proveedores de datos usan el atributo `#[DataProvider]`.
 - `geografia:importar` y `copias:descifrar` terminan con código de salida 1 ante un error, para que un script o una tarea programada lo detecte.
 
 ### Corregido
+- Los adaptadores reales de la Central de Deudores del BCRA (información crediticia y padrón) no llegaban a consultar: `service('curlrequest', …, null, false)` pasaba `false` como configuración de la aplicación y CodeIgniter lanzaba un error de tipo, que el adaptador informaba como «sin respuesta del servicio». Lo detectaron las pruebas de contrato de K11; ahora crean su cliente con `Services::curlrequest(…, null, null, false)`.
 - `geografia:importar` sin `--archivo` no podía descargar el catálogo: `service('curlrequest', …, null, false)` pasaba `false` como configuración y CodeIgniter lanzaba un error de tipo. Ahora crea su cliente con `Services::curlrequest(…, null, null, false)`.
 - `geografia:importar --archivo=ruta` descargaba el catálogo en lugar de leer el archivo: CodeIgniter no separa el «=» de las opciones. Ahora acepta `--archivo ruta` y `--archivo=ruta`, y la ruta relativa se toma desde la raíz del proyecto.
 

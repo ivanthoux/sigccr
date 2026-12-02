@@ -1,0 +1,6 @@
+{
+  "status": 500,
+  "errorMessages": [
+    "Se produjo un error al ejecutar la acción."
+  ]
+}
