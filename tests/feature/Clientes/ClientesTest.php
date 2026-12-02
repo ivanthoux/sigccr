@@ -10,6 +10,7 @@ use App\Exceptions\ValidacionException;
 use App\Services\Clientes\ClienteService;
 use CodeIgniter\HTTP\DownloadResponse;
 use CodeIgniter\I18n\Time;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\Fabrica;
 use Tests\Support\Feature\IntegracionTestCase;
@@ -165,18 +166,18 @@ final class ClientesTest extends IntegracionTestCase
     }
 
     /**
-     * @dataProvider casosPersonaHumana
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casosPersonaHumana')]
     public function testRegistrarPersonaHumanaConCadaClaseDeDato(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->registrarConValor('PersonaHumana', $campo, $valor, $esperado, $otros);
     }
 
     /**
-     * @dataProvider casosPersonaJuridica
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casosPersonaJuridica')]
     public function testRegistrarPersonaJuridicaConCadaClaseDeDato(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->registrarConValor('PersonaJuridica', $campo, $valor, $esperado, $otros);
@@ -402,9 +403,9 @@ final class ClientesTest extends IntegracionTestCase
      * Las clases de los campos que no cambian la identidad del cliente, por HTTP: la modificación aplica la misma
      * validación que el alta y registra el valor anterior y el nuevo (D-48).
      *
-     * @dataProvider casosModificar
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casosModificar')]
     public function testModificarCampoConCadaClaseDeDato(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->comoRol('AnalistaCredito');

@@ -6,6 +6,7 @@ namespace Tests\Feature\Campanas;
 
 use App\Libraries\Campanas\ReglasCampanas;
 use App\Services\Campanas\CampanaService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\IntegracionTestCase;
 
@@ -146,9 +147,8 @@ final class CampanasTest extends IntegracionTestCase
 
     /**
      * IN-63: cada filtro de la consulta de campañas con cada clase de dato responde la pantalla, sin error 500.
-     *
-     * @dataProvider filtrosDeCampanas
      */
+    #[DataProvider('filtrosDeCampanas')]
     public function testConsultarCampanasConCadaFiltro(string $filtro, mixed $valor): void
     {
         $this->comoRol('Gerente');

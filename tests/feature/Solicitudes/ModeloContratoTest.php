@@ -7,6 +7,7 @@ namespace Tests\Feature\Solicitudes;
 use App\Libraries\Solicitudes\ModeloContrato;
 use App\Services\Solicitudes\ContratoService;
 use CodeIgniter\I18n\Time;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\IntegracionTestCase;
 
@@ -134,9 +135,9 @@ final class ModeloContratoTest extends IntegracionTestCase
      * IN-71: cada campo de la cláusula 9 y el motivo con cada clase de dato. Aceptado, la versión vigente guarda el
      * valor; rechazado, no se registra ninguna versión.
      *
-     * @dataProvider casosDelModelo
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casosDelModelo')]
     public function testModeloConCadaClaseDeDato(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->comoRol('Gerente');

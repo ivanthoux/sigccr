@@ -7,6 +7,7 @@ namespace Tests\Rutas;
 use App\Libraries\Seguridad\CatalogoPermisos;
 use CodeIgniter\Router\RouteCollection;
 use CodeIgniter\Test\CIUnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * C10 · Autorización de cada ruta con cada rol (RN-01, RNF-01).
@@ -149,11 +150,11 @@ final class AutorizacionRutasTest extends CIUnitTestCase
     }
 
     /**
-     * @dataProvider casosPorRol
      *
      * @param list<string> $puede
      * @param list<string> $noPuede
      */
+    #[DataProvider('casosPorRol')]
     public function testCadaRolUsaSoloLasRutasDeSuMatriz(string $rol, array $puede, array $noPuede): void
     {
         $permisos = CatalogoPermisos::permisosDelRol($rol);
