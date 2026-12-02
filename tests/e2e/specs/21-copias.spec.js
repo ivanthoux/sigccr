@@ -1,11 +1,11 @@
-// Iteración 4, bloque D. Copias de seguridad y restauración (CU-61 a CU-63): I-81 a I-91 de
+// Iteración 4, bloque D. Copias de seguridad y restauración (CU-61 a CU-63): I-81 a I-91, I-98 e I-99 de
 // docs/pruebas/prueba_funcional_iteracion_4.md. La pila de pruebas no tiene el contenedor scheduler: copias:procesar
 // y copias:generar se ejecutan en app, que monta el volumen de copias con escritura (docker-compose.e2e.yml).
 // Es el último archivo de la batería porque la restauración reemplaza la base.
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const { test, expect, olvidarSesion } = require('../lib/fixtures');
-const { consulta, valor, spark, enApp, cerrarBase } = require('../lib/sistema');
+const { consulta, valor, spark, enApp, comoRootEnApp, cerrarBase } = require('../lib/sistema');
 const { usuarios } = require('../lib/datos');
 
 const DIR = '/var/opt/sigccr/backups';
@@ -13,6 +13,42 @@ const exito = (page) => page.locator('.alert-success[role="status"]');
 const copia = (id) => consulta('SELECT id, archivo, estado, origen, hash_verificacion, responsable, detalle FROM dbo.copias_seguridad WHERE id = @id', { id }).then((f) => f[0]);
 const ultimaCopia = () => valor('SELECT MAX(id) FROM dbo.copias_seguridad');
 const archivosDelVolumen = () => enApp('sh', '-c', `ls -1 ${DIR}`).split('\n').filter(Boolean);
+
+/** Ejecuta la función con el volumen de copias sin permiso de escritura y lo deja después como estaba. */
+async function conVolumenDeSoloLectura(fn) {
+  const modo = comoRootEnApp('stat', '-c', '%a', DIR).trim();
+  comoRootEnApp('chmod', '0550', DIR);
+  try {
+    return await fn();
+  } finally {
+    comoRootEnApp('chmod', modo, DIR);
+  }
+}
+
+/** Pide la restauración de la copia desde su pantalla (CU-63 pasos 1 a 6) y espera el modo mantenimiento. */
+async function pedirRestauracion(page, id) {
+  await page.goto(`/admin/copias/${id}/restaurar`);
+  await page.locator('#confirmacion').fill('RESTAURAR');
+  await page.getByRole('button', { name: 'Restaurar la copia' }).click();
+  await expect(page).toHaveURL(/\/mantenimiento$/);
+}
+
+/**
+ * Copia con su cifrado y su código de verificación correctos, pero con un sigccr.bak que no es una copia de SQL
+ * Server: pasa A1 y falla al restaurar (A4). Se cifra en el contenedor app con la clave de las copias de su .env.
+ */
+const PHP_COPIA_INVALIDA = String.raw`
+require 'app/Libraries/Copias/CifradoCopia.php';
+preg_match('/^\s*encryption\.key\s*=\s*[\x27"]?([^\x27"\s]+)/m', (string) file_get_contents('.env'), $m);
+$zip = new ZipArchive();
+$tmp = sys_get_temp_dir() . '/copia_invalida.zip';
+$zip->open($tmp, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+$zip->addFromString('sigccr.bak', 'Este archivo no es una copia de SQL Server.');
+$zip->close();
+App\Libraries\Copias\CifradoCopia::cifrar($tmp, $argv[1], App\Libraries\Copias\CifradoCopia::clave($m[1]));
+unlink($tmp);
+echo hash_file('sha256', $argv[1]);
+`;
 
 /** CU-61 desde el panel: la copia queda Solicitada y la genera copias:procesar. Devuelve su id. */
 async function solicitarCopia(page, descripcion) {
@@ -90,6 +126,21 @@ test('I-84 Copia automática (A5) y conservación de 30 días (RNF-13)', async (
   automatica = await ultimaCopia();
 });
 
+test('I-98 Copia fallida (CU-61 A3) con alerta al Administrador (A5)', async () => {
+  const salida = await conVolumenDeSoloLectura(() => spark('copias:generar'));
+  console.log(salida);
+  const c = await copia(await ultimaCopia());
+  expect(c).toMatchObject({ estado: 'Fallida', origen: 'Automatica' });
+  expect(salida).toContain(`Copia ${c.id} fallida`);
+  expect(c.detalle).toContain('no admite escritura (A2)');
+  expect(archivosDelVolumen()).not.toContain(c.archivo);
+  expect(await valor("SELECT COUNT(*) FROM dbo.registros_auditoria WHERE accion = 'copias.generar' AND resultado = 'Error' AND objeto_id = CAST(@id AS VARCHAR(40))", { id: c.id })).toBe(1);
+  expect(await valor("SELECT COUNT(*) FROM dbo.alertas WHERE tipo = 'Proceso' AND rol_destino = 'Administrador' AND objeto_tipo = 'copias_seguridad' AND objeto_id = CAST(@id AS VARCHAR(40))", { id: c.id })).toBe(1);
+  // Con el volumen disponible, la siguiente copia automática se genera bien
+  expect(spark('copias:generar')).toMatch(/Copia \d+ generada y verificada\./);
+  automatica = await ultimaCopia();
+});
+
 test('I-85 Descargar y verificar (CU-62)', async ({ comoUsuario }) => {
   const page = await comoUsuario('admin');
   const c = await copia(automatica);
@@ -119,6 +170,26 @@ test('I-87 Confirmación de la restauración (A2)', async ({ comoUsuario }) => {
   await page.getByRole('button', { name: 'Restaurar la copia' }).click();
   await expect(page.locator('#error-confirmacion')).toContainText('Para confirmar, escriba RESTAURAR');
   await expect(page).not.toHaveURL(/mantenimiento/);
+});
+
+test('I-90 Sin copia previa (CU-63 A3)', async ({ comoUsuario }) => {
+  test.setTimeout(5 * 60_000);
+  const page = await comoUsuario('admin');
+  await pedirRestauracion(page, automatica);
+  await cerrarBase();
+  const salida = await conVolumenDeSoloLectura(() => spark('copias:procesar'));
+  console.log(salida);
+  // No se restauró y el sistema salió del modo mantenimiento; las sesiones siguen abiertas
+  await page.goto('/admin/copias');
+  const aviso = page.locator('.alert-warning').filter({ hasText: 'Última restauración' });
+  await expect(aviso).toContainText('No se pudo generar la copia del estado actual');
+  await expect(aviso).toContainText('(A3)');
+  const [previa] = await consulta("SELECT TOP 1 id, estado, detalle FROM dbo.copias_seguridad WHERE origen = 'PreviaRestauracion' ORDER BY id DESC");
+  expect(previa.estado).toBe('Fallida');
+  expect(previa.detalle).toContain('no admite escritura (A2)');
+  expect(await valor("SELECT COUNT(*) FROM dbo.registros_auditoria WHERE accion = 'copias.restaurar' AND resultado = 'Rechazado'")).toBe(1);
+  expect(await valor("SELECT COUNT(*) FROM dbo.alertas WHERE tipo = 'Proceso' AND objeto_tipo = 'copias_seguridad' AND objeto_id = CAST(@id AS VARCHAR(40))", { id: previa.id })).toBe(1);
+  expect(await valor('SELECT COUNT(*) FROM dbo.restauraciones')).toBe(0);
 });
 
 test('I-88 e I-89 Restaurar la copia (CU-63)', async ({ comoUsuario, browser }) => {
@@ -174,4 +245,37 @@ test('I-91 Descifrar una copia fuera del sistema', async () => {
   expect(salida).toContain('Copia descifrada');
   expect(enApp('sh', '-c', 'unzip -l writable/copia_descifrada.zip 2>/dev/null || php -r \'$z = new ZipArchive(); $z->open("writable/copia_descifrada.zip"); echo $z->getNameIndex(0);\'')).toContain('sigccr.bak');
   enApp('rm', '-f', 'writable/copia_descifrada.zip');
+});
+
+test('I-99 Falla de la restauración con recuperación del estado anterior (CU-63 A4)', async ({ comoUsuario }) => {
+  test.setTimeout(10 * 60_000);
+  // Copia que pasa la verificación de A1 pero cuyo .bak no es una copia de SQL Server
+  const archivo = `sigccr_20261201_030000_manual_a4${Date.now().toString(16)}.sccr`;
+  const hash = enApp('php', '-r', PHP_COPIA_INVALIDA, `${DIR}/${archivo}`).trim();
+  expect(hash).toMatch(/^[0-9a-f]{64}$/);
+  await consulta(
+    "INSERT INTO dbo.copias_seguridad (archivo, fecha_generacion, origen, estado, responsable, descripcion, hash_verificacion, tamano_bytes, fecha_fin, incluye_adjuntos) VALUES (@a, SYSDATETIMEOFFSET(), 'Manual', 'Verificada', N'Prueba A4', N'Copia con la base dañada', @h, 1, SYSDATETIMEOFFSET(), 0)",
+    { a: archivo, h: hash },
+  );
+  const id = await valor('SELECT id FROM dbo.copias_seguridad WHERE archivo = @a', { a: archivo });
+  // Marca para comprobar que se recuperó el estado anterior: la registra la base de antes del pedido
+  const clientes = await valor('SELECT COUNT(*) FROM dbo.clientes');
+  let page = await comoUsuario('admin');
+  await pedirRestauracion(page, id);
+  await cerrarBase();
+  const salida = spark('copias:procesar');
+  console.log(salida);
+  // Las sesiones se cerraron en el paso 8: se vuelve a iniciar sesión
+  olvidarSesion(usuarios.admin);
+  page = await comoUsuario('admin');
+  await page.goto('/admin/copias');
+  const aviso = page.locator('.alert-warning').filter({ hasText: 'Última restauración' });
+  await expect(aviso).toContainText('La restauración falló');
+  await expect(aviso).toContainText('Se recuperó el estado anterior con la copia previa.');
+  expect(await valor('SELECT COUNT(*) FROM dbo.clientes')).toBe(clientes);
+  const [r] = await consulta('SELECT r.exitosa, p.origen AS origen_previa, p.estado AS estado_previa FROM dbo.restauraciones r JOIN dbo.copias_seguridad p ON p.id = r.copia_previa_id WHERE r.copia_seguridad_id = @id', { id });
+  expect(r).toMatchObject({ exitosa: false, origen_previa: 'PreviaRestauracion', estado_previa: 'Verificada' });
+  expect(await valor("SELECT COUNT(*) FROM dbo.registros_auditoria WHERE accion = 'copias.restaurar' AND resultado = 'Error' AND objeto_id = CAST(@id AS VARCHAR(40))", { id })).toBe(1);
+  // No quedan archivos sin cifrar en el volumen
+  expect(archivosDelVolumen().filter((a) => /\.(bak|zip)$/.test(a))).toEqual([]);
 });
