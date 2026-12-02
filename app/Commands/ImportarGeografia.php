@@ -9,6 +9,7 @@ use App\Services\Comunes\GeografiaService;
 use CodeIgniter\CLI\BaseCommand;
 use CodeIgniter\CLI\CLI;
 use CodeIgniter\HTTP\ResponseInterface;
+use Config\Services;
 use Throwable;
 
 /**
@@ -73,6 +74,7 @@ class ImportarGeografia extends BaseCommand
     /** Descarga del catálogo; las pruebas la reemplazan para no depender de la red. */
     protected function descargar(string $url): ResponseInterface
     {
-        return service('curlrequest', ['timeout' => 120, 'http_errors' => false, 'verify' => true], null, false)->get($url);
+        // Instancia propia, no compartida: service('curlrequest', …, false) pasaba false como configuración
+        return Services::curlrequest(['timeout' => 120, 'http_errors' => false, 'verify' => true], null, null, false)->get($url);
     }
 }

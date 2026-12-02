@@ -14,6 +14,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - `geografia:importar` y `copias:descifrar` terminan con código de salida 1 ante un error, para que un script o una tarea programada lo detecte.
 
 ### Corregido
+- `geografia:importar` sin `--archivo` no podía descargar el catálogo: `service('curlrequest', …, null, false)` pasaba `false` como configuración y CodeIgniter lanzaba un error de tipo. Ahora crea su cliente con `Services::curlrequest(…, null, null, false)`.
 - `geografia:importar --archivo=ruta` descargaba el catálogo en lugar de leer el archivo: CodeIgniter no separa el «=» de las opciones. Ahora acepta `--archivo ruta` y `--archivo=ruta`, y la ruta relativa se toma desde la raíz del proyecto.
 
 ## [1.0.1] - 2026-12-01
