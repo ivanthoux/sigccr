@@ -1,0 +1,184 @@
+{
+  "cumple": true,
+  "carga": [
+    {
+      "operacion": "RP-01 Búsqueda de clientes por CUIL",
+      "requisito": "RNF-03",
+      "muestras": 313,
+      "por_minuto": 31.6,
+      "p50": 15,
+      "p90": 18,
+      "p95": 27,
+      "p99": 81,
+      "maximo": 82,
+      "errores_pct": 0.0,
+      "cumple": true
+    },
+    {
+      "operacion": "RP-01 Búsqueda de clientes por apellido",
+      "requisito": "RNF-03",
+      "muestras": 313,
+      "por_minuto": 31.6,
+      "p50": 44,
+      "p90": 56,
+      "p95": 85,
+      "p99": 138,
+      "maximo": 180,
+      "errores_pct": 0.0,
+      "cumple": true
+    },
+    {
+      "operacion": "RP-01 Búsqueda de clientes por documento",
+      "requisito": "RNF-03",
+      "muestras": 313,
+      "por_minuto": 31.6,
+      "p50": 15,
+      "p90": 19,
+      "p95": 26,
+      "p99": 80,
+      "maximo": 81,
+      "errores_pct": 0.0,
+      "cumple": true
+    },
+    {
+      "operacion": "RP-02 Búsqueda del cliente en el cobro",
+      "requisito": "RNF-03",
+      "muestras": 477,
+      "por_minuto": 48.1,
+      "p50": 42,
+      "p90": 57,
+      "p95": 82,
+      "p99": 126,
+      "maximo": 143,
+      "errores_pct": 0.0,
+      "cumple": true
+    },
+    {
+      "operacion": "RP-03 Deuda del cliente",
+      "requisito": "RNF-03",
+      "muestras": 477,
+      "por_minuto": 48.1,
+      "p50": 51,
+      "p90": 106,
+      "p95": 125,
+      "p99": 214,
+      "maximo": 665,
+      "errores_pct": 0.0,
+      "cumple": true
+    },
+    {
+      "operacion": "RP-03 Registro del cobro",
+      "requisito": "RNF-03",
+      "muestras": 477,
+      "por_minuto": 48.1,
+      "p50": 52,
+      "p90": 68,
+      "p95": 89,
+      "p99": 254,
+      "maximo": 339,
+      "errores_pct": 0.0,
+      "cumple": true
+    },
+    {
+      "operacion": "RP-05 Comprobantes del día",
+      "requisito": "RNF-07",
+      "muestras": 475,
+      "por_minuto": 47.9,
+      "p50": 15,
+      "p90": 18,
+      "p95": 24,
+      "p99": 65,
+      "maximo": 81,
+      "errores_pct": 0.0,
+      "cumple": true
+    },
+    {
+      "operacion": "RP-05 Listado de solicitudes",
+      "requisito": "RNF-07",
+      "muestras": 312,
+      "por_minuto": 31.5,
+      "p50": 39,
+      "p90": 55,
+      "p95": 81,
+      "p99": 121,
+      "maximo": 132,
+      "errores_pct": 0.0,
+      "cumple": true
+    },
+    {
+      "operacion": "RP-05 Reporte de cartera",
+      "requisito": "Informativo",
+      "muestras": 52,
+      "por_minuto": 5.2,
+      "p50": 1353,
+      "p90": 1402,
+      "p95": 1437,
+      "p99": 1502,
+      "maximo": 1502,
+      "errores_pct": 0.0,
+      "cumple": null
+    },
+    {
+      "operacion": "RP-05 Reporte de morosidad",
+      "requisito": "Informativo",
+      "muestras": 52,
+      "por_minuto": 5.2,
+      "p50": 282,
+      "p90": 324,
+      "p95": 339,
+      "p99": 387,
+      "maximo": 387,
+      "errores_pct": 0.0,
+      "cumple": null
+    },
+    {
+      "operacion": "RP-05 Tablero gerencial",
+      "requisito": "Informativo",
+      "muestras": 52,
+      "por_minuto": 5.2,
+      "p50": 1741,
+      "p90": 1822,
+      "p95": 1869,
+      "p99": 2190,
+      "maximo": 2190,
+      "errores_pct": 0.0,
+      "cumple": null
+    }
+  ],
+  "concurrencia": [
+    {
+      "caso": "RP-06a Dos cobros simultáneos de la misma cuota",
+      "esperado": "un solo cobro confirmado",
+      "obtenido": "1 cobro(s) confirmado(s)",
+      "cumple": true
+    },
+    {
+      "caso": "RP-06b Dos anulaciones simultáneas del mismo cobro",
+      "esperado": "una sola anulación y un solo saldo a favor",
+      "obtenido": "estado Anulado, 1 anulación(es), 1 saldo(s) a favor",
+      "cumple": true
+    }
+  ],
+  "procesos": [
+    {
+      "proceso": "cartera:punitorios",
+      "segundos": 91.7,
+      "codigo": 0
+    },
+    {
+      "proceso": "fondos:proyectar",
+      "segundos": 0.2,
+      "codigo": 0
+    },
+    {
+      "proceso": "vencimientos:controlar",
+      "segundos": 0.2,
+      "codigo": 0
+    },
+    {
+      "proceso": "evaluacion:ejecutar",
+      "segundos": 0.1,
+      "codigo": 0
+    }
+  ]
+}

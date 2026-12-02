@@ -1,0 +1,83 @@
+2026-12-02 00:59:53,192 INFO o.a.j.u.JMeterUtils: Setting Locale to en_EN
+2026-12-02 00:59:53,205 INFO o.a.j.JMeter: Loading user properties from: /home/runner/work/sigccr/sigccr/jmeter/bin/user.properties
+2026-12-02 00:59:53,205 INFO o.a.j.JMeter: Loading system properties from: /home/runner/work/sigccr/sigccr/jmeter/bin/system.properties
+2026-12-02 00:59:53,205 INFO o.a.j.JMeter: Setting JMeter property: clave=Rend-7c0e7d392e214f3374b37d8b-2026
+2026-12-02 00:59:53,205 INFO o.a.j.JMeter: Setting JMeter property: host=localhost
+2026-12-02 00:59:53,205 INFO o.a.j.JMeter: Setting JMeter property: puerto=443
+2026-12-02 00:59:53,205 INFO o.a.j.JMeter: Setting JMeter property: cliente_concurrencia=20014
+2026-12-02 00:59:53,205 INFO o.a.j.JMeter: Setting JMeter property: cobro_concurrencia=489
+2026-12-02 00:59:53,209 INFO o.a.j.JMeter: Copyright (c) 1998-2024 The Apache Software Foundation
+2026-12-02 00:59:53,209 INFO o.a.j.JMeter: Version 5.6.3
+2026-12-02 00:59:53,209 INFO o.a.j.JMeter: java.version=21.0.13.1
+2026-12-02 00:59:53,209 INFO o.a.j.JMeter: java.vm.name=OpenJDK 64-Bit Server VM
+2026-12-02 00:59:53,209 INFO o.a.j.JMeter: os.name=Linux
+2026-12-02 00:59:53,209 INFO o.a.j.JMeter: os.arch=amd64
+2026-12-02 00:59:53,210 INFO o.a.j.JMeter: os.version=7.0.0-1018-aws
+2026-12-02 00:59:53,210 INFO o.a.j.JMeter: file.encoding=UTF-8
+2026-12-02 00:59:53,210 INFO o.a.j.JMeter: java.awt.headless=true
+2026-12-02 00:59:53,210 INFO o.a.j.JMeter: Max memory     =1073741824
+2026-12-02 00:59:53,210 INFO o.a.j.JMeter: Available Processors =4
+2026-12-02 00:59:53,217 INFO o.a.j.JMeter: Default Locale=English (EN)
+2026-12-02 00:59:53,218 INFO o.a.j.JMeter: JMeter  Locale=English (EN)
+2026-12-02 00:59:53,218 INFO o.a.j.JMeter: JMeterHome=/home/runner/work/sigccr/sigccr/jmeter
+2026-12-02 00:59:53,218 INFO o.a.j.JMeter: user.dir  =/home/runner/work/sigccr/sigccr
+2026-12-02 00:59:53,218 INFO o.a.j.JMeter: PWD       =/home/runner/work/sigccr/sigccr
+2026-12-02 00:59:53,220 INFO o.a.j.JMeter: IP: 10.0.132.33 Name: ip-10-0-132-33 FullName: ip-10-0-132-33.us-west-2.compute.internal
+2026-12-02 00:59:53,230 INFO o.a.j.s.FileServer: Default base='/home/runner/work/sigccr/sigccr'
+2026-12-02 00:59:53,231 INFO o.a.j.s.FileServer: Set new base='/home/runner/work/sigccr/sigccr/tests/rendimiento'
+2026-12-02 00:59:53,375 INFO o.a.j.s.SaveService: Testplan (JMX) version: 2.2. Testlog (JTL) version: 2.2
+2026-12-02 00:59:53,397 INFO o.a.j.s.SaveService: Using SaveService properties version 5.0
+2026-12-02 00:59:53,400 INFO o.a.j.s.SaveService: Using SaveService properties file encoding UTF-8
+2026-12-02 00:59:53,402 INFO o.a.j.s.SaveService: Loading file: tests/rendimiento/concurrencia.jmx
+2026-12-02 00:59:53,429 INFO o.a.j.p.h.c.CookieManager: Settings: Delete null: true Check: true Allow variable: true Save: false Prefix: COOKIE_
+2026-12-02 00:59:53,440 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/html is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-12-02 00:59:53,440 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for application/xhtml+xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-12-02 00:59:53,441 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for application/xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-12-02 00:59:53,441 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-12-02 00:59:53,441 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/vnd.wap.wml is org.apache.jmeter.protocol.http.parser.RegexpHTMLParser
+2026-12-02 00:59:53,441 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/css is org.apache.jmeter.protocol.http.parser.CssParser
+2026-12-02 00:59:53,468 INFO o.a.j.JMeter: Creating summariser <summary>
+2026-12-02 00:59:53,479 INFO o.a.j.e.StandardJMeterEngine: Running the test!
+2026-12-02 00:59:53,480 INFO o.a.j.s.SampleEvent: List of sample_variables: []
+2026-12-02 00:59:53,480 INFO o.a.j.s.SampleEvent: List of sample_variables: []
+2026-12-02 00:59:53,483 INFO o.a.j.e.u.CompoundVariable: Note: Function class names must contain the string: '.functions.'
+2026-12-02 00:59:53,483 INFO o.a.j.e.u.CompoundVariable: Note: Function class names must not contain the string: '.gui.'
+2026-12-02 00:59:53,562 INFO o.a.j.JMeter: Running test (1796173193562)
+2026-12-02 00:59:53,591 INFO o.a.j.e.StandardJMeterEngine: Starting ThreadGroup: 1 : RP-06a Cobro simultáneo de la misma cuota
+2026-12-02 00:59:53,592 INFO o.a.j.e.StandardJMeterEngine: Starting 2 threads for group RP-06a Cobro simultáneo de la misma cuota.
+2026-12-02 00:59:53,592 INFO o.a.j.e.StandardJMeterEngine: Thread will continue on error
+2026-12-02 00:59:53,592 INFO o.a.j.t.ThreadGroup: Starting thread group... number=1 threads=2 ramp-up=0 delayedStart=false
+2026-12-02 00:59:53,597 INFO o.a.j.t.ThreadGroup: Started thread group number 1
+2026-12-02 00:59:53,597 INFO o.a.j.e.StandardJMeterEngine: Waiting for thread group: RP-06a Cobro simultáneo de la misma cuota to finish before starting next group
+2026-12-02 00:59:53,598 INFO o.a.j.t.JMeterThread: Thread started: RP-06a Cobro simultáneo de la misma cuota 1-1
+2026-12-02 00:59:53,598 INFO o.a.j.t.JMeterThread: Thread started: RP-06a Cobro simultáneo de la misma cuota 1-2
+2026-12-02 00:59:53,609 INFO o.a.j.p.h.s.HTTPHCAbstractImpl: Local host = ip-10-0-132-33
+2026-12-02 00:59:53,613 INFO o.a.j.p.h.s.HTTPHC4Impl: HTTP request retry count = 0
+2026-12-02 00:59:53,614 INFO o.a.j.s.SampleResult: Note: Sample TimeStamps are START times
+2026-12-02 00:59:53,614 INFO o.a.j.s.SampleResult: sampleresult.default.encoding is set to UTF-8
+2026-12-02 00:59:53,614 INFO o.a.j.s.SampleResult: sampleresult.useNanoTime=true
+2026-12-02 00:59:53,614 INFO o.a.j.s.SampleResult: sampleresult.nanoThreadSleep=5000
+2026-12-02 00:59:53,651 INFO o.a.j.p.h.s.h.LazyLayeredConnectionSocketFactory: Setting up HTTPS TrustAll Socket Factory
+2026-12-02 00:59:53,655 INFO o.a.j.u.JsseSSLManager: Using default SSL protocol: TLS
+2026-12-02 00:59:53,655 INFO o.a.j.u.JsseSSLManager: SSL session context: per-thread
+2026-12-02 00:59:53,691 INFO o.a.j.u.SSLManager: JmeterKeyStore Location:  type JKS
+2026-12-02 00:59:53,694 INFO o.a.j.u.SSLManager: KeyStore created OK
+2026-12-02 00:59:53,694 WARN o.a.j.u.SSLManager: Keystore file not found, loading empty keystore
+2026-12-02 00:59:54,383 INFO o.a.j.t.JMeterThread: Thread is done: RP-06a Cobro simultáneo de la misma cuota 1-1
+2026-12-02 00:59:54,383 INFO o.a.j.t.JMeterThread: Thread finished: RP-06a Cobro simultáneo de la misma cuota 1-1
+2026-12-02 00:59:54,387 INFO o.a.j.t.JMeterThread: Thread is done: RP-06a Cobro simultáneo de la misma cuota 1-2
+2026-12-02 00:59:54,387 INFO o.a.j.t.JMeterThread: Thread finished: RP-06a Cobro simultáneo de la misma cuota 1-2
+2026-12-02 00:59:54,388 INFO o.a.j.e.StandardJMeterEngine: Starting ThreadGroup: 2 : RP-06b Anulación simultánea del mismo cobro
+2026-12-02 00:59:54,388 INFO o.a.j.e.StandardJMeterEngine: Starting 2 threads for group RP-06b Anulación simultánea del mismo cobro.
+2026-12-02 00:59:54,388 INFO o.a.j.e.StandardJMeterEngine: Thread will continue on error
+2026-12-02 00:59:54,388 INFO o.a.j.t.ThreadGroup: Starting thread group... number=2 threads=2 ramp-up=0 delayedStart=false
+2026-12-02 00:59:54,390 INFO o.a.j.t.JMeterThread: Thread started: RP-06b Anulación simultánea del mismo cobro 2-1
+2026-12-02 00:59:54,391 INFO o.a.j.t.ThreadGroup: Started thread group number 2
+2026-12-02 00:59:54,391 INFO o.a.j.e.StandardJMeterEngine: All thread groups have been started
+2026-12-02 00:59:54,391 INFO o.a.j.t.JMeterThread: Thread started: RP-06b Anulación simultánea del mismo cobro 2-2
+2026-12-02 00:59:54,786 INFO o.a.j.t.JMeterThread: Thread is done: RP-06b Anulación simultánea del mismo cobro 2-1
+2026-12-02 00:59:54,786 INFO o.a.j.t.JMeterThread: Thread finished: RP-06b Anulación simultánea del mismo cobro 2-1
+2026-12-02 00:59:54,788 INFO o.a.j.t.JMeterThread: Thread is done: RP-06b Anulación simultánea del mismo cobro 2-2
+2026-12-02 00:59:54,788 INFO o.a.j.t.JMeterThread: Thread finished: RP-06b Anulación simultánea del mismo cobro 2-2
+2026-12-02 00:59:54,789 INFO o.a.j.e.StandardJMeterEngine: Notifying test listeners of end of test
+2026-12-02 00:59:54,790 INFO o.a.j.r.Summariser: summary =     16 in 00:00:01 =   13.0/s Avg:   134 Min:    18 Max:   334 Err:     0 (0.00%)
