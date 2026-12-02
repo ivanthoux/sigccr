@@ -162,12 +162,13 @@ final class BcraContratoTest extends CIUnitTestCase
 
     public function testPadronErroresDelServicio(): void
     {
-        foreach ([
+        $casos = [
             '20222222223' => 'La Central de Deudores respondió 500.',
             '20555555556' => 'La Central de Deudores respondió 400.',
             '20777777778' => 'La Central de Deudores devolvió una respuesta sin denominación.',
             '20666666667' => 'La Central de Deudores devolvió una respuesta sin denominación.',
-        ] as $cuit => $mensaje) {
+        ];
+        foreach ($casos as $cuit => $mensaje) {
             try {
                 $this->padron()->consultar((string) $cuit);
                 $this->fail("Se esperaba ServicioNoDisponibleException para {$cuit}.");
