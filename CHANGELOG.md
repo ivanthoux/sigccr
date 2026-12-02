@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+### Cambiado
+- Las validaciones y reglas de la refinanciación que no dependen de la base (condiciones de la simulación, resolución, aceptación y cancelación) pasan de `RefinanciacionService` a `App\Libraries\Cartera\ReglasRefinanciacion`, con sus pruebas unitarias (K09). El comportamiento no cambia.
+
 ## [1.0.1] - 2026-12-01
 
 Mejoras posteriores a la entrega (K01 a K08 del tablero): verificación continua, pruebas automáticas del despliegue y documentación del repositorio. El comportamiento del sistema no cambia.
