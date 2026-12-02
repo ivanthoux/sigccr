@@ -18,8 +18,18 @@ final class CambioContrasenaTest extends IntegracionTestCase
 {
     private const NUEVA = 'Cielo.Gris.Montaña.9271';
 
-    /** @return array<string, array{0: string, 1: string, 2: string}> ámbito => [ruta, tipo de cuenta, inicio] */
+    /** @return array<string, array{0: string, 1: string}> ámbito => [ruta, tipo de cuenta] */
     public static function ambitos(): array
+    {
+        return ['panel' => ['/admin/cuenta/contrasena', 'UsuarioInterno'], 'portal' => ['/portal/perfil/contrasena', 'Cliente']];
+    }
+
+    /**
+     * Ámbitos con la página de inicio a la que vuelve el cambio correcto (PHPUnit 12 no admite argumentos de más).
+     *
+     * @return array<string, array{0: string, 1: string, 2: string}> ámbito => [ruta, tipo de cuenta, inicio]
+     */
+    public static function ambitosConInicio(): array
     {
         return ['panel' => ['/admin/cuenta/contrasena', 'UsuarioInterno', '/admin'], 'portal' => ['/portal/perfil/contrasena', 'Cliente', '/portal']];
     }
@@ -56,7 +66,7 @@ final class CambioContrasenaTest extends IntegracionTestCase
         $this->assertTrue($this->enviar($ruta, ['actual' => 'x', 'contrasena' => self::NUEVA, 'confirmacion' => self::NUEVA])->isRedirect());
     }
 
-    #[DataProvider('ambitos')]
+    #[DataProvider('ambitosConInicio')]
     public function testCambioCorrecto(string $ruta, string $tipo, string $inicio): void
     {
         $u = $this->conSesion($tipo);

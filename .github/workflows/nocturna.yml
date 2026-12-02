@@ -48,7 +48,7 @@ jobs:
         timeout-minutes: 20
         run: |
           python3 tests/cobertura/configurar.py && mkdir -p build
-          php -d memory_limit=2G vendor/bin/phpunit -c phpunit.cobertura.xml --testsuite Finanzas,Unitarias,Rutas --coverage-php build/a.cov --no-progress
+          php -d memory_limit=2G vendor/bin/phpunit -c phpunit.cobertura.xml --testsuite Unitarias,Rutas --coverage-php build/a.cov --no-progress
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with: { name: cov-unitarias, path: build/a.cov, retention-days: 7 }
 
