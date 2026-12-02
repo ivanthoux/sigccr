@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Rutas;
 
 use CodeIgniter\Test\CIUnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * C03 · Las pantallas de acceso compartidas (CU-01, CU-02) envían cada formulario al ámbito que las muestra: una
@@ -27,7 +28,7 @@ final class VistasAccesoTest extends CIUnitTestCase
         return ['panel' => ['admin', 'admin/', 'portal/'], 'portal' => ['portal', 'portal/', 'admin/']];
     }
 
-    /** @dataProvider ambitos */
+    #[DataProvider('ambitos')]
     public function testLoginRecuperarYRestablecerApuntanAlAmbito(string $base, string $propio, string $ajeno): void
     {
         $vistas = [

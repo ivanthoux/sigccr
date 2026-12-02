@@ -8,6 +8,7 @@ use App\Libraries\Clientes\DerechosTitular;
 use App\Services\Clientes\DerechosTitularService;
 use CodeIgniter\I18n\Time;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\IntegracionTestCase;
 
 /**
@@ -65,7 +66,7 @@ final class DerechosTitularTest extends IntegracionTestCase
         $lista->assertSee(DerechosTitular::ESTADOS['Pendiente']);
     }
 
-    /** @dataProvider tiposEnDiasHabiles */
+    #[DataProvider('tiposEnDiasHabiles')]
     public function testRectificacionActualizacionYSupresionVencenAlosCincoDiasHabiles(string $tipo): void
     {
         $this->conSesionDelPortal();

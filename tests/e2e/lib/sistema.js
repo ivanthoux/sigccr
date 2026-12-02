@@ -15,6 +15,14 @@ function enApp(...args) {
   });
 }
 
+/**
+ * Ejecuta un comando dentro del contenedor app como root. Solo para preparar fallas que un usuario no puede provocar
+ * (por ejemplo, quitar el permiso de escritura del volumen de copias en CU-61 A3 y CU-63 A3).
+ */
+function comoRootEnApp(...args) {
+  return execFileSync(DOCKER, ['exec', '-u', 'root', contenedorApp, ...args], { encoding: 'utf8' });
+}
+
 /** php spark <comando> (por ejemplo, un proceso del Temporizador sin esperar a cron). */
 function spark(...args) {
   return enApp('php', 'spark', ...args);
@@ -103,4 +111,4 @@ async function vencerSesion(contexto, segundos) {
   enApp('sh', '-c', String.raw`sed -i -E "s/(s:16:\"ultima_actividad\";i:)[0-9]+/\\1$2/" "$1"`, 'sh', archivo, String(momento));
 }
 
-module.exports = { spark, sembrar, enApp, ultimoCorreo, cantidadCorreos, consulta, valor, cerrarBase, vencerSesion };
+module.exports = { spark, sembrar, enApp, comoRootEnApp, ultimoCorreo, cantidadCorreos, consulta, valor, cerrarBase, vencerSesion };

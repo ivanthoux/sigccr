@@ -6,6 +6,7 @@ namespace Tests\Feature\Fondos;
 
 use App\Services\Fondos\FondosService;
 use CodeIgniter\I18n\Time;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\IntegracionTestCase;
 
@@ -82,9 +83,9 @@ final class FondosTest extends IntegracionTestCase
     /**
      * IN-23: cada campo con cada clase de dato.
      *
-     * @dataProvider casos
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casos')]
     public function testRegistrarCampoConCadaClaseDeDato(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->comoRol('Gerente');
@@ -184,9 +185,9 @@ final class FondosTest extends IntegracionTestCase
     /**
      * IN-24: motivo de la corrección de un movimiento realizado (CU-85 A2).
      *
-     * @dataProvider casosMotivo
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casosMotivo')]
     public function testCorregirConCadaClaseDeMotivo(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->comoRol('Gerente');
