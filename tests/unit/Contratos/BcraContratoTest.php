@@ -63,6 +63,15 @@ final class BcraContratoTest extends CIUnitTestCase
         return array_column($this->servidor()->peticiones(), 'ruta');
     }
 
+    /** El doble responde por HTTP con el mismo cliente que usan los adaptadores (si falla, el resto no es concluyente). */
+    public function testElDobleRespondePorHttp(): void
+    {
+        $r = service('curlrequest', ['timeout' => 5, 'connect_timeout' => 5, 'http_errors' => false, 'verify' => true], null, false)
+            ->get($this->servidor()->url() . '/Deudas/27111111112', ['headers' => ['Accept' => 'application/json']]);
+        $this->assertSame(404, $r->getStatusCode());
+        $this->assertStringContainsString('No se encontró datos para la identificación ingresada.', (string) $r->getBody());
+    }
+
     // ── Información crediticia (CU-86) ──────────────────────────────────────────────────────────────────────────
 
     public function testDeudasActualesEHistoricasEnPesosSinRepetir(): void
