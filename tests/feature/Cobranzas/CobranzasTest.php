@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Cobranzas;
 
 use CodeIgniter\I18n\Time;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\Fabrica;
 use Tests\Support\Feature\IntegracionTestCase;
@@ -134,9 +135,9 @@ final class CobranzasTest extends IntegracionTestCase
     /**
      * IN-46: motivo de la anulación con cada clase de dato (hasta 500 caracteres, RN-33).
      *
-     * @dataProvider casosAnulacion
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casosAnulacion')]
     public function testAnularConCadaClaseDeMotivo(mixed $valor, Esperado $esperado, array $otros): void
     {
         $c = $this->paraCobrar();

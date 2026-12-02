@@ -6,6 +6,7 @@ namespace Tests\Feature\Usuarios;
 
 use App\Services\Usuarios\UsuarioService;
 use CodeIgniter\Test\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\Fabrica;
 use Tests\Support\Feature\IntegracionTestCase;
@@ -60,9 +61,9 @@ final class RegistrarUsuarioTest extends IntegracionTestCase
     }
 
     /**
-     * @dataProvider casos
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casos')]
     public function testCampoConCadaClaseDeDato(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->comoRol('Administrador');

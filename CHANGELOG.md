@@ -4,8 +4,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+### Agregado
+- Pruebas de los comandos auxiliares (K10): `copias:descifrar` y `sigccr:correos` en las unitarias, `geografia:importar` en las de integración (archivo, descarga y errores).
+- Casos de punta a punta I-98 (copia fallida, CU-61 A3, con alerta A5) e I-99 (falla de la restauración con recuperación del estado anterior, CU-63 A4); I-90 (sin copia previa, CU-63 A3) pasa a ser automático.
+- La Calidad nocturna informa los archivos con más sentencias sin cubrir (K09).
+
 ### Cambiado
 - Las validaciones y reglas de la refinanciación que no dependen de la base (condiciones de la simulación, resolución, aceptación y cancelación) pasan de `RefinanciacionService` a `App\Libraries\Cartera\ReglasRefinanciacion`, con sus pruebas unitarias (K09). El comportamiento no cambia.
+- PHPUnit 12 y PHP_CodeSniffer 4 (K14); los proveedores de datos usan el atributo `#[DataProvider]`.
+- `geografia:importar` y `copias:descifrar` terminan con código de salida 1 ante un error, para que un script o una tarea programada lo detecte.
+
+### Corregido
+- `geografia:importar` sin `--archivo` no podía descargar el catálogo: `service('curlrequest', …, null, false)` pasaba `false` como configuración y CodeIgniter lanzaba un error de tipo. Ahora crea su cliente con `Services::curlrequest(…, null, null, false)`.
+- `geografia:importar --archivo=ruta` descargaba el catálogo en lugar de leer el archivo: CodeIgniter no separa el «=» de las opciones. Ahora acepta `--archivo ruta` y `--archivo=ruta`, y la ruta relativa se toma desde la raíz del proyecto.
 
 ## [1.0.1] - 2026-12-01
 

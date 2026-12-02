@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Copias;
 
 use App\Libraries\Copias\EstadoRestauracion;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\Fabrica;
 use Tests\Support\Feature\IntegracionTestCase;
@@ -55,9 +56,9 @@ final class CopiasTest extends IntegracionTestCase
     /**
      * IN-69: la descripción con cada clase de dato. Aceptada, la copia queda Solicitada con la descripción.
      *
-     * @dataProvider casosDescripcion
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casosDescripcion')]
     public function testSolicitarConCadaClaseDeDescripcion(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->comoRol('Administrador');

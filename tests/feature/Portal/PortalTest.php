@@ -8,6 +8,7 @@ use App\Exceptions\ReglaNegocioException;
 use App\Services\Acceso\AutorizacionService;
 use App\Services\Clientes\ClienteService;
 use CodeIgniter\Exceptions\PageNotFoundException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\Fabrica;
 use Tests\Support\Feature\IntegracionTestCase;
@@ -88,9 +89,9 @@ final class PortalTest extends IntegracionTestCase
     /**
      * IN-53: cada campo del pre-registro con cada clase de dato, sin sesión y por HTTP.
      *
-     * @dataProvider casosPreRegistro
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casosPreRegistro')]
     public function testPreRegistroConCadaClaseDeDato(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->sinSesion();
@@ -216,9 +217,9 @@ final class PortalTest extends IntegracionTestCase
     /**
      * IN-55: motivo del descarte con cada clase de dato (hasta 500 caracteres, el largo de la columna).
      *
-     * @dataProvider casosDescarte
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casosDescarte')]
     public function testDescartarConCadaClaseDeMotivo(mixed $valor, Esperado $esperado, array $otros): void
     {
         $id = $this->preRegistroVerificado();
@@ -339,9 +340,9 @@ final class PortalTest extends IntegracionTestCase
      * IN-57: el correo nuevo con cada clase de dato. Aceptado, queda una autorización para el correo nuevo y el correo
      * de la cuenta no cambia hasta la confirmación.
      *
-     * @dataProvider casosCorreoNuevo
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casosCorreoNuevo')]
     public function testCambioDeCorreoConCadaClaseDeDato(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $c = $this->fabrica->clienteConAcceso();
@@ -450,9 +451,8 @@ final class PortalTest extends IntegracionTestCase
     /**
      * IN-60: con un identificador inexistente o de otro cliente, la consulta vuelve con el mensaje
      * genérico, sin revelar si existe, y deja el registro portal.acceso-denegado.
-     *
-     * @dataProvider consultasConIdentificador
      */
+    #[DataProvider('consultasConIdentificador')]
     public function testConsultaDeObjetoAjeno(string $ruta, string $tabla): void
     {
         $ajeno = $this->fabrica->credito();
@@ -532,9 +532,8 @@ final class PortalTest extends IntegracionTestCase
     /**
      * IN-C01 e IN-C03 (RN-08): sin sesión o con una sesión del panel, cada ruta del portal lleva al inicio de sesión
      * del portal y no ejecuta la operación.
-     *
-     * @dataProvider rutasConSesion
      */
+    #[DataProvider('rutasConSesion')]
     public function testRutaDelPortalSinSesionDeCliente(string $verbo, string $ruta): void
     {
         $this->assertGreaterThan(15, count(self::rutasConSesion()), 'Deben encontrarse las rutas del portal');
