@@ -6,6 +6,7 @@ namespace Tests\Feature\Reportes;
 
 use App\Services\Reportes\ReporteService;
 use CodeIgniter\I18n\Time;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\IntegracionTestCase;
 
@@ -75,9 +76,8 @@ final class ReportesTest extends IntegracionTestCase
     /**
      * IN-64: cada reporte con cada clase de dato en sus criterios (todos los criterios no fecha a la vez), en la fecha
      * de referencia con cada tipo de período, y en el tipo de período.
-     *
-     * @dataProvider criteriosDeReportes
      */
+    #[DataProvider('criteriosDeReportes')]
     public function testReporteConCadaClaseDeCriterio(string $reporte, string $clase, mixed $valor): void
     {
         $this->comoRol('Gerente');

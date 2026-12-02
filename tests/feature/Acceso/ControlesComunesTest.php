@@ -7,6 +7,7 @@ namespace Tests\Feature\Acceso;
 use App\Libraries\Seguridad\CatalogoPermisos;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\Exceptions\BadRequestException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\IntegracionTestCase;
 
 /**
@@ -58,9 +59,8 @@ final class ControlesComunesTest extends IntegracionTestCase
 
     /**
      * IN-C01: sin sesión, cada ruta redirige al inicio de sesión del panel y no ejecuta la operación.
-     *
-     * @dataProvider rutas
      */
+    #[DataProvider('rutas')]
     public function testSinSesion(string $verbo, string $ruta, string $permiso): void
     {
         $antes = $this->ultimoId('registros_auditoria');
@@ -73,9 +73,8 @@ final class ControlesComunesTest extends IntegracionTestCase
 
     /**
      * IN-C02: sin sesión por AJAX, 401 con el mensaje en JSON.
-     *
-     * @dataProvider rutas
      */
+    #[DataProvider('rutas')]
     public function testSinSesionPorAjax(string $verbo, string $ruta, string $permiso): void
     {
         $r = $verbo === 'GET' ? $this->pedir($ruta, [], true) : $this->enviar($ruta, [], true, true);
@@ -86,9 +85,8 @@ final class ControlesComunesTest extends IntegracionTestCase
 
     /**
      * IN-C03: una sesión del portal no entra al panel (RN-08).
-     *
-     * @dataProvider rutas
      */
+    #[DataProvider('rutas')]
     public function testSesionDelPortal(string $verbo, string $ruta, string $permiso): void
     {
         $this->cambiarSesion(['cuenta' => [
@@ -104,9 +102,8 @@ final class ControlesComunesTest extends IntegracionTestCase
     /**
      * IN-C04: cada rol sin el permiso recibe 403 «Acceso no autorizado», el rechazo queda en la auditoría y la
      * operación no se ejecuta; por AJAX, 403 en JSON.
-     *
-     * @dataProvider rutas
      */
+    #[DataProvider('rutas')]
     public function testRolSinPermiso(string $verbo, string $ruta, string $permiso): void
     {
         if ($permiso === '') {

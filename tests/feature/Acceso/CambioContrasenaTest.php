@@ -6,6 +6,7 @@ namespace Tests\Feature\Acceso;
 
 use App\Services\Acceso\AccesoService;
 use App\Services\Acceso\CambioContrasenaService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\IntegracionTestCase;
 
 /**
@@ -38,7 +39,7 @@ final class CambioContrasenaTest extends IntegracionTestCase
         return ['id' => $u['id'], 'correo' => $u['correo'], 'clave' => $u['clave']];
     }
 
-    /** @dataProvider ambitos */
+    #[DataProvider('ambitos')]
     public function testElFormularioSeMuestraConSesion(string $ruta, string $tipo): void
     {
         $this->conSesion($tipo);
@@ -47,7 +48,7 @@ final class CambioContrasenaTest extends IntegracionTestCase
         $r->assertSee('Contraseña actual');
     }
 
-    /** @dataProvider ambitos */
+    #[DataProvider('ambitos')]
     public function testSinSesionNoSeAccede(string $ruta, string $tipo): void
     {
         $this->sinSesion();
@@ -55,7 +56,7 @@ final class CambioContrasenaTest extends IntegracionTestCase
         $this->assertTrue($this->enviar($ruta, ['actual' => 'x', 'contrasena' => self::NUEVA, 'confirmacion' => self::NUEVA])->isRedirect());
     }
 
-    /** @dataProvider ambitos */
+    #[DataProvider('ambitos')]
     public function testCambioCorrecto(string $ruta, string $tipo, string $inicio): void
     {
         $u = $this->conSesion($tipo);
@@ -74,7 +75,7 @@ final class CambioContrasenaTest extends IntegracionTestCase
         (new AccesoService($this->db))->autenticar($tipo, $u['correo'], $u['clave']);
     }
 
-    /** @dataProvider ambitos */
+    #[DataProvider('ambitos')]
     public function testElCambioQuedaAuditadoSinLasContrasenas(string $ruta, string $tipo): void
     {
         $u = $this->conSesion($tipo);
@@ -85,7 +86,7 @@ final class CambioContrasenaTest extends IntegracionTestCase
         $this->assertStringNotContainsString($u['clave'], json_encode($fila, JSON_UNESCAPED_UNICODE));
     }
 
-    /** @dataProvider ambitos */
+    #[DataProvider('ambitos')]
     public function testRechazos(string $ruta, string $tipo): void
     {
         $u = $this->conSesion($tipo);
@@ -108,7 +109,7 @@ final class CambioContrasenaTest extends IntegracionTestCase
         }
     }
 
-    /** @dataProvider ambitos */
+    #[DataProvider('ambitos')]
     public function testSinTokenCsrfNoSeCambia(string $ruta, string $tipo): void
     {
         $u = $this->conSesion($tipo);

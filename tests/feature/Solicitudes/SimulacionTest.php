@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Solicitudes;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\IntegracionTestCase;
 
@@ -72,9 +73,8 @@ final class SimulacionTest extends IntegracionTestCase
 
     /**
      * IN-34: importe y cuotas con cada clase de dato.
-     *
-     * @dataProvider casos
      */
+    #[DataProvider('casos')]
     public function testSimularConCadaClaseDeDato(string $campo, mixed $valor, Esperado $esperado): void
     {
         $this->comoRol('AnalistaCredito');
@@ -181,9 +181,8 @@ final class SimulacionTest extends IntegracionTestCase
 
     /**
      * IN-35: comparación de todas las líneas (CU-99) con cada clase de dato.
-     *
-     * @dataProvider casosComparativa
      */
+    #[DataProvider('casosComparativa')]
     public function testCompararConCadaClaseDeDato(string $campo, mixed $valor, ?string $mensaje): void
     {
         $this->comoRol('AnalistaCredito');
