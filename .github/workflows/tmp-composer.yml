@@ -1,0 +1,18 @@
+name: tmp composer majors
+on:
+  push:
+    branches: ["tmp/composer-majors"]
+permissions:
+  contents: read
+jobs:
+  resolver:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962  # 2.40.0
+        with: { php-version: "8.3", extensions: "bcmath, intl, mbstring", tools: "composer:v2" }
+      - name: composer require
+        run: |
+          composer require --dev --no-interaction --no-progress --ignore-platform-req=ext-sqlsrv -W "phpunit/phpunit:^12.5" "squizlabs/php_codesniffer:^4.0" 2>&1 | tail -40
+          vendor/bin/phpunit --version; vendor/bin/phpcs --version
+          echo "===JSON==="; base64 -w0 composer.json; echo; echo "===LOCK==="; base64 -w0 composer.lock; echo; echo "===FIN==="
