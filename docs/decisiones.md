@@ -73,7 +73,7 @@ El contenido de cada decisión está incorporado en las secciones correspondient
 | D-63 | 19/11/2026 | Validada (19/11/2026) |
 | D-64 | 23/11/2026 | Validada (23/11/2026) |
 | D-65 | 24/11/2026 | Validada (24/11/2026) |
-| D-66 | 01/12/2026 | Propuesta (01/12/2026): la valida el alumno al aprobar las mejoras K01 a K05 |
+| D-66 | 01/12/2026 | Validada (01/12/2026) |
 
 ## Criterios de decisión
 
