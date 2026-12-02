@@ -95,45 +95,93 @@ final class ValidadorCliente
     public static function validar(array $d, bool $alta, string $hoy, array $escalaMonotributo = []): array
     {
         $juridica = $d['tipo_cliente'] === 'PersonaJuridica';
-        $r = ['tipo_cliente' => [($d['tipo_cliente_valido'] ?? true) ? null : 'Seleccione el tipo de cliente.']];
+        // Cada grupo devuelve, por campo, sus controles en orden; se informa el primero que falla (K12)
+        return Campos::primerError(
+            ['tipo_cliente' => [($d['tipo_cliente_valido'] ?? true) ? null : 'Seleccione el tipo de cliente.']]
+            + ($juridica ? self::personaJuridica($d, $hoy) : self::identidadPersonaHumana($d, $alta) + self::datosPersonaHumana($d, $hoy))
+            + self::contacto($d, $juridica) + self::ingresos($d, $juridica, $escalaMonotributo) + self::declaraciones($d, $alta),
+        );
+    }
 
-        if ($juridica) {
-            $r['razon_social'] = [Campos::obligatorio($d['razon_social'], 'la razón social'), Campos::largoMaximo($d['razon_social'], 200, 'la razón social')];
-            $r['cuit_cuil'] = [Campos::obligatorio($d['cuit_cuil'], 'el CUIT'), Campos::cuit($d['cuit_cuil'], 'PersonaJuridica')];
-            $r['fecha_constitucion'] = [
-                Campos::obligatorio($d['fecha_constitucion_texto'], 'la fecha de constitución'),
-                $d['fecha_constitucion_texto'] !== '' && $d['fecha_constitucion'] === null ? 'Ingrese una fecha válida (dd/mm/aaaa).' : null,
-                $d['fecha_constitucion'] !== null && $d['fecha_constitucion'] > $hoy ? 'La fecha de constitución no puede ser futura.' : null,
-            ];
-            $r['actividad_principal'] = [Campos::obligatorio($d['actividad_principal'], 'la actividad principal'), Campos::largoMaximo($d['actividad_principal'], 150, 'la actividad principal')];
-            $r['representante_nombre'] = [Campos::obligatorio($d['representante_nombre'], 'el nombre del representante'), Campos::nombrePersona($d['representante_nombre'], 'el nombre del representante')];
-            $r['representante_documento'] = [Campos::obligatorio($d['representante_documento'], 'el documento del representante'), Campos::numeroDocumento('DNI', $d['representante_documento'])];
-            $r['representante_cargo'] = [Campos::obligatorio($d['representante_cargo'], 'el cargo del representante'), Campos::largoMaximo($d['representante_cargo'], 80, 'el cargo')];
-        } else {
-            $r['nombre'] = [Campos::obligatorio($d['nombre'], 'el nombre'), Campos::nombrePersona($d['nombre'], 'el nombre')];
-            $r['apellido'] = [Campos::obligatorio($d['apellido'], 'el apellido'), Campos::nombrePersona($d['apellido'], 'el apellido')];
-            $r['tipo_documento'] = [Campos::obligatorio($d['tipo_documento'], 'el tipo de documento'), Campos::tipoDocumento($d['tipo_documento'])];
-            $r['nro_documento'] = [Campos::obligatorio($d['nro_documento'], 'el número de documento'), Campos::numeroDocumento($d['tipo_documento'], $d['nro_documento'])];
-            // O-04 (D-52): el CUIL es obligatorio en el alta; los clientes anteriores lo completan al solicitar un crédito
-            $r['cuit_cuil'] = [
-                $alta ? Campos::obligatorio($d['cuit_cuil'], 'el CUIL o CUIT') : null,
-                Campos::cuit($d['cuit_cuil'], 'PersonaHumana'),
-                $d['cuit_cuil'] !== '' && $d['tipo_documento'] === 'DNI' && Campos::numeroDocumento('DNI', $d['nro_documento']) === null
-                    && !Campos::cuilCorrespondeADni($d['cuit_cuil'], $d['nro_documento']) ? 'El CUIT/CUIL no corresponde al número de documento.' : null,
-            ];
-            $r['fecha_nacimiento'] = [
-                Campos::obligatorio($d['fecha_nacimiento_texto'], 'la fecha de nacimiento'),
-                $d['fecha_nacimiento_texto'] !== '' && $d['fecha_nacimiento'] === null ? 'Ingrese una fecha válida (dd/mm/aaaa).' : null,
-                $d['fecha_nacimiento'] !== null && $d['fecha_nacimiento'] > $hoy ? 'La fecha de nacimiento no puede ser futura.' : null,
-                $d['fecha_nacimiento'] !== null && $d['fecha_nacimiento'] <= $hoy && Campos::edad($d['fecha_nacimiento'], $hoy) < self::EDAD_MINIMA ? 'El cliente debe ser mayor de edad (' . self::EDAD_MINIMA . ' años).' : null,
-                $d['fecha_nacimiento'] !== null && $d['fecha_nacimiento'] <= $hoy && Campos::edad($d['fecha_nacimiento'], $hoy) > self::EDAD_MAXIMA ? 'Revise la fecha de nacimiento: la edad no puede superar ' . self::EDAD_MAXIMA . ' años.' : null,
-            ];
-            $r['estado_civil'] = [$d['estado_civil'] !== '' && !isset(self::ESTADOS_CIVILES[$d['estado_civil']]) ? 'Seleccione un estado civil válido.' : null];
-            $r['nacionalidad'] = [Campos::obligatorio($d['nacionalidad'], 'la nacionalidad'), Campos::largoMaximo($d['nacionalidad'], 60, 'la nacionalidad')];
-            $r['ocupacion'] = [Campos::obligatorio($d['ocupacion'], 'la actividad laboral o profesional principal'), Campos::largoMaximo($d['ocupacion'], 100, 'la actividad laboral o profesional')];
-            $r['empleador'] = [Campos::largoMaximo($d['empleador'], 150, 'el empleador o actividad')];
-        }
+    /**
+     * @param array<string, mixed> $d
+     * @return array<string, list<?string>>
+     */
+    private static function personaJuridica(array $d, string $hoy): array
+    {
+        $r = [];
+        $r['razon_social'] = [Campos::obligatorio($d['razon_social'], 'la razón social'), Campos::largoMaximo($d['razon_social'], 200, 'la razón social')];
+        $r['cuit_cuil'] = [Campos::obligatorio($d['cuit_cuil'], 'el CUIT'), Campos::cuit($d['cuit_cuil'], 'PersonaJuridica')];
+        $r['fecha_constitucion'] = [
+            Campos::obligatorio($d['fecha_constitucion_texto'], 'la fecha de constitución'),
+            $d['fecha_constitucion_texto'] !== '' && $d['fecha_constitucion'] === null ? 'Ingrese una fecha válida (dd/mm/aaaa).' : null,
+            $d['fecha_constitucion'] !== null && $d['fecha_constitucion'] > $hoy ? 'La fecha de constitución no puede ser futura.' : null,
+        ];
+        $r['actividad_principal'] = [Campos::obligatorio($d['actividad_principal'], 'la actividad principal'), Campos::largoMaximo($d['actividad_principal'], 150, 'la actividad principal')];
+        $r['representante_nombre'] = [Campos::obligatorio($d['representante_nombre'], 'el nombre del representante'), Campos::nombrePersona($d['representante_nombre'], 'el nombre del representante')];
+        $r['representante_documento'] = [Campos::obligatorio($d['representante_documento'], 'el documento del representante'), Campos::numeroDocumento('DNI', $d['representante_documento'])];
+        $r['representante_cargo'] = [Campos::obligatorio($d['representante_cargo'], 'el cargo del representante'), Campos::largoMaximo($d['representante_cargo'], 80, 'el cargo')];
 
+        return $r;
+    }
+
+    /**
+     * Nombre, documento y CUIL de la persona humana (O-04).
+     *
+     * @param array<string, mixed> $d
+     * @return array<string, list<?string>>
+     */
+    private static function identidadPersonaHumana(array $d, bool $alta): array
+    {
+        $r = [];
+        $r['nombre'] = [Campos::obligatorio($d['nombre'], 'el nombre'), Campos::nombrePersona($d['nombre'], 'el nombre')];
+        $r['apellido'] = [Campos::obligatorio($d['apellido'], 'el apellido'), Campos::nombrePersona($d['apellido'], 'el apellido')];
+        $r['tipo_documento'] = [Campos::obligatorio($d['tipo_documento'], 'el tipo de documento'), Campos::tipoDocumento($d['tipo_documento'])];
+        $r['nro_documento'] = [Campos::obligatorio($d['nro_documento'], 'el número de documento'), Campos::numeroDocumento($d['tipo_documento'], $d['nro_documento'])];
+        // O-04 (D-52): el CUIL es obligatorio en el alta; los clientes anteriores lo completan al solicitar un crédito
+        $r['cuit_cuil'] = [
+            $alta ? Campos::obligatorio($d['cuit_cuil'], 'el CUIL o CUIT') : null,
+            Campos::cuit($d['cuit_cuil'], 'PersonaHumana'),
+            $d['cuit_cuil'] !== '' && $d['tipo_documento'] === 'DNI' && Campos::numeroDocumento('DNI', $d['nro_documento']) === null
+                && !Campos::cuilCorrespondeADni($d['cuit_cuil'], $d['nro_documento']) ? 'El CUIT/CUIL no corresponde al número de documento.' : null,
+        ];
+
+        return $r;
+    }
+
+    /**
+     * Fecha de nacimiento (mayoría de edad), estado civil, nacionalidad y actividad de la persona humana.
+     *
+     * @param array<string, mixed> $d
+     * @return array<string, list<?string>>
+     */
+    private static function datosPersonaHumana(array $d, string $hoy): array
+    {
+        $r = [];
+        $r['fecha_nacimiento'] = [
+            Campos::obligatorio($d['fecha_nacimiento_texto'], 'la fecha de nacimiento'),
+            $d['fecha_nacimiento_texto'] !== '' && $d['fecha_nacimiento'] === null ? 'Ingrese una fecha válida (dd/mm/aaaa).' : null,
+            $d['fecha_nacimiento'] !== null && $d['fecha_nacimiento'] > $hoy ? 'La fecha de nacimiento no puede ser futura.' : null,
+            $d['fecha_nacimiento'] !== null && $d['fecha_nacimiento'] <= $hoy && Campos::edad($d['fecha_nacimiento'], $hoy) < self::EDAD_MINIMA ? 'El cliente debe ser mayor de edad (' . self::EDAD_MINIMA . ' años).' : null,
+            $d['fecha_nacimiento'] !== null && $d['fecha_nacimiento'] <= $hoy && Campos::edad($d['fecha_nacimiento'], $hoy) > self::EDAD_MAXIMA ? 'Revise la fecha de nacimiento: la edad no puede superar ' . self::EDAD_MAXIMA . ' años.' : null,
+        ];
+        $r['estado_civil'] = [$d['estado_civil'] !== '' && !isset(self::ESTADOS_CIVILES[$d['estado_civil']]) ? 'Seleccione un estado civil válido.' : null];
+        $r['nacionalidad'] = [Campos::obligatorio($d['nacionalidad'], 'la nacionalidad'), Campos::largoMaximo($d['nacionalidad'], 60, 'la nacionalidad')];
+        $r['ocupacion'] = [Campos::obligatorio($d['ocupacion'], 'la actividad laboral o profesional principal'), Campos::largoMaximo($d['ocupacion'], 100, 'la actividad laboral o profesional')];
+        $r['empleador'] = [Campos::largoMaximo($d['empleador'], 150, 'el empleador o actividad')];
+
+        return $r;
+    }
+
+    /**
+     * Correo, teléfono y domicilio (D-18).
+     *
+     * @param array<string, mixed> $d
+     * @return array<string, list<?string>>
+     */
+    private static function contacto(array $d, bool $juridica): array
+    {
+        $r = [];
         $r['correo'] = [Campos::obligatorio($d['correo'], 'el correo electrónico'), Campos::formatoCorreo($d['correo'])];
         $r['telefono'] = [Campos::telefono($d['telefono'])];
         $r['domicilio'] = [Campos::obligatorio($d['domicilio'], $juridica ? 'la calle y el número del domicilio legal' : 'la calle y el número del domicilio'), Campos::largoMaximo($d['domicilio'], 200, 'el domicilio')];
@@ -141,6 +189,20 @@ final class ValidadorCliente
         $r['provincia_id'] = [$d['provincia_id'] === 0 ? 'Seleccione la provincia.' : null];
         $r['localidad_id'] = [$d['provincia_id'] !== 0 && $d['localidad_id'] === 0 ? 'Seleccione la localidad.' : null];
         $r['codigo_postal'] = [$d['codigo_postal_texto'] !== '' && $d['codigo_postal'] === null ? 'Ingrese un código postal de 4 dígitos o el CPA de 8 caracteres (por ejemplo, N3350ABC).' : null];
+
+        return $r;
+    }
+
+    /**
+     * Ingresos declarados, categoría de ingresos y del monotributo (D-26, O-07).
+     *
+     * @param array<string, mixed> $d
+     * @param array<string, array{tope: string, vigente_desde: string}> $escalaMonotributo
+     * @return array<string, list<?string>>
+     */
+    private static function ingresos(array $d, bool $juridica, array $escalaMonotributo): array
+    {
+        $r = [];
         $r['ingresos_declarados'] = [
             Campos::obligatorio($d['ingresos_texto'], $juridica ? 'los ingresos netos mensuales promedio' : 'los ingresos declarados'),
             $d['ingresos_texto'] !== '' && $d['ingresos_declarados'] === null ? 'Ingrese un importe válido, por ejemplo 850.000,00.' : null,
@@ -158,22 +220,26 @@ final class ValidadorCliente
                     : ($d['ingresos_declarados'] === null ? null : CategoriasMonotributo::inconsistencia((string) $d['categoria_monotributo'], (string) $d['ingresos_declarados'], $escalaMonotributo)),
             ];
         }
+
+        return $r;
+    }
+
+    /**
+     * Declaración de persona expuesta políticamente (RN-80) y, en el alta, la aceptación de la política de datos (A7).
+     *
+     * @param array<string, mixed> $d
+     * @return array<string, list<?string>>
+     */
+    private static function declaraciones(array $d, bool $alta): array
+    {
+        $r = [];
         $r['persona_expuesta'] = [$d['persona_expuesta'] === null ? 'Registre la declaración jurada sobre la condición de persona expuesta políticamente (RN-80).' : null];
         if ($alta) {
             $r['acepta_politica'] = [$d['acepta_politica'] ? null : 'El cliente debe aceptar la política de tratamiento de datos personales.'];
         }
 
-        $errores = [];
-        foreach ($r as $campo => $resultados) {
-            foreach ($resultados as $m) {
-                if ($m !== null) {
-                    $errores[$campo] = $m;
-                    break;
-                }
-            }
-        }
 
-        return $errores;
+        return $r;
     }
 
     /**

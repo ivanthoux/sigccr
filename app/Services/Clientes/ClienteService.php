@@ -166,42 +166,15 @@ class ClienteService extends BaseService
     public function registrar(array $datos, array $archivos, int $usuarioId): int
     {
         $d = ValidadorCliente::normalizar($datos);
-        $errores = ValidadorCliente::validar($d, true, $this->hoyNegocio(), (new MonotributoService($this->db))->vigentes());
-        $this->validarLocalidad($d, null, $errores);
-        $documentos = (new LegajoService($this->db))->validarArchivos($archivos, $errores);
-        // D-14: el alta solo exige identificar al cliente; la documentación de ingresos la exige cada línea en CU-22
-        foreach (RequisitosDocumentales::faltantes(RequisitosDocumentales::identificacion($d['tipo_cliente']), array_column($documentos, 'codigo')) as $falta) {
-            // H-11: si el archivo se adjuntó y se rechazó, se conserva el motivo (vacío, tamaño, tipo)
-            $errores['doc_' . $falta] ??= 'Adjunte este documento: es obligatorio para identificar al cliente (RN-11).';
-        }
-        if ($errores !== []) {
-            throw new ValidacionException($errores, 'RN-11');
-        }
+        $documentos = $this->validarAlta($d, $archivos);
 
         $movidos = [];
         try {
             $preRegistroId = ctype_digit((string) ($datos['pre_registro_id'] ?? '')) ? (int) $datos['pre_registro_id'] : null;
             [$id, $comunicacionId] = $this->transaccion(function () use ($d, $documentos, $usuarioId, $preRegistroId, &$movidos): array {
                 $this->verificarUnicidad($d, null, null);
-                $ahora = $this->ahoraUtc();
-                $this->db->table('clientes')->insert([
-                    'tipo_cliente' => $d['tipo_cliente'], 'cuit_cuil' => $d['cuit_cuil'] === '' ? null : $d['cuit_cuil'],
-                    'denominacion' => ValidadorCliente::denominacion($d), 'correo' => $d['correo'],
-                    'telefono' => $d['telefono'] === '' ? null : $d['telefono'], 'domicilio' => $d['domicilio'],
-                    'localidad_id' => $d['localidad_id'], 'codigo_postal' => $d['codigo_postal'],
-                    'ingresos_declarados' => $d['ingresos_declarados'], 'categoria_ingresos' => $d['categoria_ingresos'], 'categoria_monotributo' => $d['categoria_monotributo'],
-                    'persona_expuesta' => $d['persona_expuesta'] ? 1 : 0, 'fecha_declaracion_pep' => $ahora,
-                    'estado' => 'Activo', 'fecha_alta' => $this->hoyNegocio(), 'creado_en' => $ahora,
-                ]);
-                $id = (int) $this->db->insertID();
-                $this->db->table($d['tipo_cliente'] === 'PersonaJuridica' ? 'personas_juridicas' : 'personas_humanas')
-                    ->insert(['cliente_id' => $id] + $this->datosSubclase($d));
-
-                // Cuenta del portal, Pendiente de activación (postcondición de CU-11); el correo se verifica primero
-                $this->db->table('cuentas_acceso')->insert(['tipo_cuenta' => 'Cliente', 'correo' => $d['correo'], 'correo_verificado' => 0, 'estado' => 'PendienteActivacion', 'creado_en' => $ahora]);
-                $cuentaId = (int) $this->db->insertID();
-                $this->db->table('cuentas_cliente')->insert(['id' => $cuentaId]);
-                $this->db->table('clientes')->where('id', $id)->update(['cuenta_cliente_id' => $cuentaId]);
+                $id = $this->insertarCliente($d);
+                $cuentaId = $this->crearCuentaPortal($id, $d['correo']);
 
                 $this->registrarConsentimiento($id, 'PoliticaDatos', true);
                 if ($d['acepta_comunicaciones']) {
@@ -235,6 +208,77 @@ class ClienteService extends BaseService
     }
 
     /**
+     * CU-11 pasos 4 y 5 (A3): datos, localidad y documentación de identificación del alta.
+     *
+     * @param array<string, mixed> $d datos normalizados
+     * @param list<array{codigo: string, nombre: string, temporal: string, tamano: int}> $archivos
+     * @return list<array<string, mixed>> documentos válidos
+     * @throws ValidacionException
+     */
+    private function validarAlta(array $d, array $archivos): array
+    {
+        $errores = ValidadorCliente::validar($d, true, $this->hoyNegocio(), (new MonotributoService($this->db))->vigentes());
+        $this->validarLocalidad($d, null, $errores);
+        $documentos = (new LegajoService($this->db))->validarArchivos($archivos, $errores);
+        // D-14: el alta solo exige identificar al cliente; la documentación de ingresos la exige cada línea en CU-22
+        foreach (RequisitosDocumentales::faltantes(RequisitosDocumentales::identificacion($d['tipo_cliente']), array_column($documentos, 'codigo')) as $falta) {
+            // H-11: si el archivo se adjuntó y se rechazó, se conserva el motivo (vacío, tamaño, tipo)
+            $errores['doc_' . $falta] ??= 'Adjunte este documento: es obligatorio para identificar al cliente (RN-11).';
+        }
+        if ($errores !== []) {
+            throw new ValidacionException($errores, 'RN-11');
+        }
+
+        return $documentos;
+    }
+
+    /**
+     * Columnas de clientes que se registran en el alta (CU-11) y se modifican en CU-12.
+     *
+     * @param array<string, mixed> $d datos normalizados
+     * @return array<string, mixed>
+     */
+    private static function columnasCliente(array $d): array
+    {
+        return [
+            'cuit_cuil' => $d['cuit_cuil'] === '' ? null : $d['cuit_cuil'], 'denominacion' => ValidadorCliente::denominacion($d),
+            'telefono' => $d['telefono'] === '' ? null : $d['telefono'], 'domicilio' => $d['domicilio'],
+            'localidad_id' => $d['localidad_id'], 'codigo_postal' => $d['codigo_postal'],
+            'ingresos_declarados' => $d['ingresos_declarados'], 'categoria_ingresos' => $d['categoria_ingresos'],
+            'categoria_monotributo' => $d['categoria_monotributo'], 'persona_expuesta' => $d['persona_expuesta'] ? 1 : 0,
+        ];
+    }
+
+    /**
+     * CU-11 paso 6: el cliente y su persona humana o jurídica.
+     *
+     * @param array<string, mixed> $d datos normalizados
+     */
+    private function insertarCliente(array $d): int
+    {
+        $ahora = $this->ahoraUtc();
+        $this->db->table('clientes')->insert(['tipo_cliente' => $d['tipo_cliente'], 'correo' => $d['correo']] + self::columnasCliente($d) + [
+            'fecha_declaracion_pep' => $ahora, 'estado' => 'Activo', 'fecha_alta' => $this->hoyNegocio(), 'creado_en' => $ahora,
+        ]);
+        $id = (int) $this->db->insertID();
+        $this->db->table($d['tipo_cliente'] === 'PersonaJuridica' ? 'personas_juridicas' : 'personas_humanas')
+            ->insert(['cliente_id' => $id] + $this->datosSubclase($d));
+
+        return $id;
+    }
+
+    /** Cuenta del portal, Pendiente de activación (postcondición de CU-11); el correo se verifica primero. */
+    private function crearCuentaPortal(int $clienteId, string $correo): int
+    {
+        $this->db->table('cuentas_acceso')->insert(['tipo_cuenta' => 'Cliente', 'correo' => $correo, 'correo_verificado' => 0, 'estado' => 'PendienteActivacion', 'creado_en' => $this->ahoraUtc()]);
+        $cuentaId = (int) $this->db->insertID();
+        $this->db->table('cuentas_cliente')->insert(['id' => $cuentaId]);
+        $this->db->table('clientes')->where('id', $clienteId)->update(['cuenta_cliente_id' => $cuentaId]);
+
+        return $cuentaId;
+    }
+
+    /**
      * CU-12 Modificar Datos del Cliente.
      *
      * @param array<string, mixed> $datos
@@ -263,13 +307,7 @@ class ClienteService extends BaseService
             }
             $this->verificarUnicidad($d, $id, $correoNuevo);
 
-            $nuevos = [
-                'cuit_cuil' => $d['cuit_cuil'] === '' ? null : $d['cuit_cuil'], 'denominacion' => ValidadorCliente::denominacion($d),
-                'telefono' => $d['telefono'] === '' ? null : $d['telefono'], 'domicilio' => $d['domicilio'],
-                'localidad_id' => $d['localidad_id'], 'codigo_postal' => $d['codigo_postal'],
-                'ingresos_declarados' => $d['ingresos_declarados'], 'categoria_ingresos' => $d['categoria_ingresos'],
-                'categoria_monotributo' => $d['categoria_monotributo'], 'persona_expuesta' => $d['persona_expuesta'] ? 1 : 0,
-            ] + $this->datosSubclase($d);
+            $nuevos = self::columnasCliente($d) + $this->datosSubclase($d);
             // D-48: valor anterior y nuevo de cada campo que cambió; la localidad se registra por su nombre
             $cambios = Cambios::entre($actual, $nuevos, array_keys($nuevos));
             if (isset($cambios['localidad_id'])) {
@@ -287,7 +325,7 @@ class ClienteService extends BaseService
                 throw new ReglaNegocioException('No hay cambios para guardar.');
             }
 
-            $comunes = array_intersect_key($nuevos, array_flip(['cuit_cuil', 'denominacion', 'telefono', 'domicilio', 'localidad_id', 'codigo_postal', 'ingresos_declarados', 'categoria_ingresos', 'categoria_monotributo', 'persona_expuesta']));
+            $comunes = self::columnasCliente($d);
             // RN-80: la declaración de persona expuesta políticamente conserva su fecha mientras no cambie
             if (isset($cambios['persona_expuesta'])) {
                 $comunes['fecha_declaracion_pep'] = $this->ahoraUtc();
