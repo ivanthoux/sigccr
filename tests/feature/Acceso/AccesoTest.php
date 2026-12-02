@@ -6,6 +6,7 @@ namespace Tests\Feature\Acceso;
 
 use App\Libraries\Seguridad\PoliticaContrasena;
 use App\Services\Acceso\AutorizacionService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Fabrica;
 use Tests\Support\Feature\IntegracionTestCase;
 
@@ -51,9 +52,8 @@ final class AccesoTest extends IntegracionTestCase
 
     /**
      * Campos vacíos, ausentes o enviados como lista (COM-01, COM-02): el mensaje de datos incompletos.
-     *
-     * @dataProvider ambitos
      */
+    #[DataProvider('ambitos')]
     public function testCamposVaciosAusentesOComoLista(string $p, string $tipo): void
     {
         $u = $this->cuenta($tipo);
@@ -76,9 +76,8 @@ final class AccesoTest extends IntegracionTestCase
 
     /**
      * COR-02 y COR-03: el correo se compara en minúsculas y sin espacios en los extremos.
-     *
-     * @dataProvider ambitos
      */
+    #[DataProvider('ambitos')]
     public function testCorreoEnMayusculasYConEspacios(string $p, string $tipo): void
     {
         $u = $this->cuenta($tipo);
@@ -91,9 +90,8 @@ final class AccesoTest extends IntegracionTestCase
 
     /**
      * PWD-06: la contraseña no se recorta; con espacios agregados, o en mayúsculas, no coincide.
-     *
-     * @dataProvider ambitos
      */
+    #[DataProvider('ambitos')]
     public function testLaContrasenaNoSeNormaliza(string $p, string $tipo): void
     {
         $u = $this->cuenta($tipo);
@@ -108,9 +106,8 @@ final class AccesoTest extends IntegracionTestCase
     /**
      * F-03 y F-04 (RN-62): la misma secuencia de mensajes con una cuenta existente y con un correo inexistente; al
      * quinto fallo la cuenta queda bloqueada aun con la contraseña correcta, y el bloqueo se audita.
-     *
-     * @dataProvider ambitos
      */
+    #[DataProvider('ambitos')]
     public function testBloqueoPorIntentosSinRevelarLaCuenta(string $p, string $tipo): void
     {
         $u = $this->cuenta($tipo);
@@ -162,9 +159,8 @@ final class AccesoTest extends IntegracionTestCase
 
     /**
      * IN-C05: sin token CSRF el inicio de sesión no se procesa, aun con credenciales correctas.
-     *
-     * @dataProvider ambitos
      */
+    #[DataProvider('ambitos')]
     public function testInicioDeSesionSinToken(string $p, string $tipo): void
     {
         $u = $this->cuenta($tipo);
@@ -177,9 +173,8 @@ final class AccesoTest extends IntegracionTestCase
 
     /**
      * IN-C14 y PWD-07: la contraseña nunca queda en la auditoría.
-     *
-     * @dataProvider ambitos
      */
+    #[DataProvider('ambitos')]
     public function testLaContrasenaNoQuedaEnLaAuditoria(string $p, string $tipo): void
     {
         $u = $this->cuenta($tipo);
@@ -197,7 +192,7 @@ final class AccesoTest extends IntegracionTestCase
 
     // ── IN-02 e IN-16: recuperación ──────────────────────────────────────────────────────────────────────────────
 
-    /** @dataProvider ambitos */
+    #[DataProvider('ambitos')]
     public function testRecuperarConCorreoInvalido(string $p, string $tipo): void
     {
         foreach (['', '   ', 'ana', 'ana@', 'ana@prueba', ['x@prueba.local']] as $correo) {
@@ -208,9 +203,8 @@ final class AccesoTest extends IntegracionTestCase
 
     /**
      * El mismo mensaje exista o no la cuenta; solo la existente recibe una autorización (RN-62).
-     *
-     * @dataProvider ambitos
      */
+    #[DataProvider('ambitos')]
     public function testRecuperarNoRevelaSiLaCuentaExiste(string $p, string $tipo): void
     {
         $u = $this->cuenta($tipo);
@@ -240,9 +234,8 @@ final class AccesoTest extends IntegracionTestCase
 
     /**
      * PWD-01 a PWD-05: cada clase de contraseña con un enlace vigente.
-     *
-     * @dataProvider enlaces
      */
+    #[DataProvider('enlaces')]
     public function testContrasenaConCadaClase(string $ruta, string $tipo, string $proposito, string $invalido): void
     {
         $u = $this->cuenta($tipo, $proposito);
@@ -284,9 +277,8 @@ final class AccesoTest extends IntegracionTestCase
 
     /**
      * TOK-02 a TOK-04: un código alterado, usado, reemplazado o de otro propósito muestra el mensaje de enlace inválido.
-     *
-     * @dataProvider enlaces
      */
+    #[DataProvider('enlaces')]
     public function testCodigoNoVigente(string $ruta, string $tipo, string $proposito, string $invalido): void
     {
         $u = $this->cuenta($tipo, $proposito);

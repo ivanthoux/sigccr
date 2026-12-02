@@ -9,6 +9,7 @@ use App\Libraries\Validacion\ValidadorParametrosEstructuracion as E;
 use App\Libraries\Validacion\ValidadorParametrosEvaluacion as V;
 use App\Libraries\Validacion\ValidadorParametrosMorosidad as M;
 use CodeIgniter\I18n\Time;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\IntegracionTestCase;
 
@@ -115,9 +116,9 @@ final class ParametrosTest extends IntegracionTestCase
     /**
      * IN-30 a IN-33: cada campo con cada clase de dato.
      *
-     * @dataProvider casos
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casos')]
     public function testCampoConCadaClaseDeDato(string $formulario, string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->comoRol('Gerente');

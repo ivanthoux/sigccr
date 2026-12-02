@@ -7,6 +7,7 @@ namespace Tests\Feature\Lineas;
 use App\Exceptions\ConflictoConcurrenciaException;
 use CodeIgniter\I18n\Time;
 use CodeIgniter\Test\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\Fabrica;
 use Tests\Support\Feature\IntegracionTestCase;
@@ -119,9 +120,9 @@ final class LineasTest extends IntegracionTestCase
     }
 
     /**
-     * @dataProvider casos
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casos')]
     public function testRegistrarCampoConCadaClaseDeDato(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->comoRol('Gerente');
