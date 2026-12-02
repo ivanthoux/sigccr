@@ -61,9 +61,8 @@ jobs:
       - name: PSR-12
         run: vendor/bin/phpcs
 
-      - name: PHPStan
-        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
-        continue-on-error: true   # se vuelve obligatorio cuando la estructura base esté versionada
+      - name: PHPStan nivel 6 (obligatorio desde K05)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=raw
 
   integracion:
     # D-51: cada campo con cada clase de dato y los controles comunes, contra SQL Server (plan de pruebas 7.9)
@@ -132,3 +131,28 @@ jobs:
 
       - name: Pruebas de integración (base sigccr_pruebas desde cero)
         run: SIGCCR_CREAR_INICIOS=0 composer test:integracion
+
+  sonarcloud:
+    # Análisis desde el CI (D-66, K04): cada pull request y main, sin cobertura; develop lo analiza la Calidad nocturna
+    # con la cobertura global. Sin el secreto SONAR_TOKEN no hace nada y sigue el análisis automático de SonarCloud.
+    name: SonarCloud desde el CI
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        if: env.SONAR_TOKEN != ''
+        with:
+          fetch-depth: 0
+      - name: Análisis (proyecto y exclusiones en sonar-project.properties)
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16  # v8.5.1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Sin SONAR_TOKEN
+        if: env.SONAR_TOKEN == ''
+        run: echo "No existe el secreto SONAR_TOKEN; el pull request lo analiza el análisis automático de SonarCloud."

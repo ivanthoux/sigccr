@@ -1,0 +1,6714 @@
+{
+ "tables": [
+  {
+   "name": "tipos_documentacion",
+   "ss": "SS-10",
+   "clase": "(catálogo)",
+   "desc": "Catálogo de tipos de documentación respaldatoria exigibles en el legajo (RN-11). Se ubica en servicios comunes porque lo utilizan SS-02 y SS-03, que no dependen entre sí.",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "codigo",
+     "VARCHAR(30)",
+     "No",
+     "UQ",
+     "Código único del tipo de documento."
+    ],
+    [
+     "nombre",
+     "NVARCHAR(120)",
+     "No",
+     "",
+     "Denominación visible."
+    ],
+    [
+     "aplica_a",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Tipo de cliente al que aplica. Valores de AplicaDocumentacion."
+    ],
+    [
+     "es_clave",
+     "BIT",
+     "No",
+     "",
+     "Indica si su cambio invalida la evaluación (documento clave, RN-61)."
+    ],
+    [
+     "activo",
+     "BIT",
+     "No",
+     "",
+     "Disponible para nuevas exigencias."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "documentacion_sugerida",
+   "ss": "SS-10",
+   "clase": "(catálogo)",
+   "desc": "Documentación base que se propone para cada categoría de ingresos al registrar o modificar una línea (RN-11, D-25). La exigencia efectiva la define cada versión de condiciones.",
+   "cols": [
+    [
+     "categoria_ingresos",
+     "VARCHAR(20)",
+     "No",
+     "PK",
+     "Valor de CategoriaIngresos (4.1.1)."
+    ],
+    [
+     "tipo_documentacion_id",
+     "INT",
+     "No",
+     "PK, FK",
+     "→ tipos_documentacion."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "categorias_monotributo",
+   "ss": "SS-10",
+   "clase": "(catálogo)",
+   "desc": "Categorías del Régimen Simplificado (monotributo) con su tope de ingresos brutos anuales, versionadas por fecha de vigencia porque ARCA las actualiza cada semestre (D-26).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "categoria",
+     "CHAR(1)",
+     "No",
+     "",
+     "Valor de CategoriaMonotributo (4.1.1)."
+    ],
+    [
+     "ingresos_brutos_anuales",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Tope de ingresos brutos de los últimos doce meses para la categoría."
+    ],
+    [
+     "vigente_desde",
+     "DATE",
+     "No",
+     "",
+     "Fecha desde la que rige el tope."
+    ],
+    [
+     "creado_en",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante de registro."
+    ]
+   ],
+   "extra": [
+    "UQ_categorias_monotributo_vigencia: única (categoria, vigente_desde)",
+    "CK_categorias_monotributo_tope: ingresos_brutos_anuales > 0"
+   ]
+  },
+  {
+   "name": "provincias",
+   "ss": "SS-10",
+   "clase": "(catálogo)",
+   "desc": "Provincias de la República Argentina y Ciudad Autónoma de Buenos Aires, identificadas por su código INDEC (Servicio de Normalización de Datos Geográficos, georef). Se ubica en servicios comunes como catálogo de referencia geográfica.",
+   "cols": [
+    [
+     "id",
+     "INT",
+     "No",
+     "PK",
+     "Código INDEC de la provincia (por ejemplo, 54 Misiones, 18 Corrientes)."
+    ],
+    [
+     "nombre",
+     "NVARCHAR(80)",
+     "No",
+     "UQ",
+     "Nombre oficial abreviado."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "localidades",
+   "ss": "SS-10",
+   "clase": "(catálogo)",
+   "desc": "Localidades de cada provincia para el domicilio de los clientes. Se cargan del catálogo oficial de localidades censales (georef) con el comando geografia:importar; las localidades base se cargan con la instalación.",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "provincia_id",
+     "INT",
+     "No",
+     "FK",
+     "→ provincias."
+    ],
+    [
+     "nombre",
+     "NVARCHAR(150)",
+     "No",
+     "",
+     "Nombre de la localidad."
+    ],
+    [
+     "departamento",
+     "NVARCHAR(100)",
+     "Sí",
+     "",
+     "Departamento o partido; distingue localidades homónimas de una provincia."
+    ],
+    [
+     "codigo",
+     "VARCHAR(12)",
+     "Sí",
+     "",
+     "Identificador de la localidad censal en georef; nulo en las localidades cargadas manualmente."
+    ],
+    [
+     "activa",
+     "BIT",
+     "No",
+     "",
+     "Disponible para nuevos domicilios."
+    ]
+   ],
+   "extra": [
+    "UQ_localidades_codigo: única (codigo) cuando codigo IS NOT NULL",
+    "UQ_localidades_nombre: única (provincia_id, nombre, departamento)"
+   ]
+  },
+  {
+   "name": "versiones_parametros",
+   "ss": "SS-10",
+   "clase": "VersionParametros",
+   "desc": "Versiones de cada grupo de parámetros de negocio; las operaciones referencian la versión aplicada (RN-15, RN-45).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "tipo",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Grupo de parámetros (CU-51, CU-58 a CU-60). Valores de TipoParametros."
+    ],
+    [
+     "numero",
+     "INT",
+     "No",
+     "",
+     "Número correlativo dentro del grupo."
+    ],
+    [
+     "vigente_desde",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante desde el que rige la versión."
+    ],
+    [
+     "valores",
+     "NVARCHAR(MAX)",
+     "No",
+     "",
+     "Valores de los parámetros en formato JSON (validado con ISJSON)."
+    ],
+    [
+     "motivo",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     "Motivo de la modificación."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "",
+     "Gerente que registró la versión (referencia validada por el servicio); nulo en la carga inicial."
+    ],
+    [
+     "creado_en",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante de registro."
+    ]
+   ],
+   "extra": [
+    "UQ_versiones_parametros_tipo_numero: única (tipo, numero)",
+    "CK_versiones_parametros_valores: ISJSON(valores) = 1"
+   ]
+  },
+  {
+   "name": "registros_auditoria",
+   "ss": "SS-10",
+   "clase": "RegistroAuditoria",
+   "desc": "Evidencia inalterable de operaciones y decisiones relevantes (RN-45). Solo admite inserciones: un disparador rechaza modificaciones y eliminaciones, y el usuario de la aplicación no tiene permiso UPDATE ni DELETE sobre ella.",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "fecha_hora",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante de la operación."
+    ],
+    [
+     "cuenta_acceso_id",
+     "INT",
+     "Sí",
+     "",
+     "Cuenta que ejecutó la operación, sin clave foránea para que la evidencia no dependa de otras tablas; nulo si fue un proceso."
+    ],
+    [
+     "responsable",
+     "NVARCHAR(254)",
+     "No",
+     "",
+     "Nombre del responsable, del proceso o el correo de quien opera sin sesión, conservado como texto (migración 35, H-29)."
+    ],
+    [
+     "proceso",
+     "VARCHAR(60)",
+     "Sí",
+     "",
+     "Comando programado que tomó la decisión automática."
+    ],
+    [
+     "accion",
+     "VARCHAR(60)",
+     "No",
+     "",
+     "Operación realizada (por ejemplo, solicitud.resolver)."
+    ],
+    [
+     "objeto_tipo",
+     "VARCHAR(60)",
+     "No",
+     "",
+     "Tabla o clase del objeto afectado."
+    ],
+    [
+     "objeto_id",
+     "VARCHAR(40)",
+     "Sí",
+     "",
+     "Identificador del objeto afectado."
+    ],
+    [
+     "resultado",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Exitoso, Rechazado o Error."
+    ],
+    [
+     "motivo",
+     "NVARCHAR(2000)",
+     "Sí",
+     "",
+     "Motivo o fundamento, cuando es exigible (migración 32, H-23)."
+    ],
+    [
+     "detalle",
+     "NVARCHAR(MAX)",
+     "Sí",
+     "",
+     "Datos adicionales en JSON: estado anterior y nuevo, parámetros aplicados. Sin contraseñas ni autorizaciones (RNF-14)."
+    ],
+    [
+     "ip_origen",
+     "VARCHAR(45)",
+     "Sí",
+     "",
+     "Dirección IP de origen (IPv4 o IPv6)."
+    ]
+   ],
+   "extra": [
+    "CK_registros_auditoria_detalle: detalle IS NULL OR ISJSON(detalle) = 1"
+   ]
+  },
+  {
+   "name": "alertas",
+   "ss": "SS-10",
+   "clase": "Alerta",
+   "desc": "Avisos que requieren la intervención de un rol o de un usuario (RF-11, CU-83).",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "tipo",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de TipoAlerta (4.1.1)."
+    ],
+    [
+     "causa",
+     "NVARCHAR(300)",
+     "No",
+     "",
+     "Descripción de la situación detectada."
+    ],
+    [
+     "accion_pendiente",
+     "NVARCHAR(300)",
+     "Sí",
+     "",
+     "Acción esperada del destinatario."
+    ],
+    [
+     "rol_destino",
+     "VARCHAR(30)",
+     "Sí",
+     "",
+     "Código del rol destinatario (referencia validada por el servicio)."
+    ],
+    [
+     "usuario_destino_id",
+     "INT",
+     "Sí",
+     "",
+     "Usuario destinatario, cuando es individual (referencia validada por el servicio)."
+    ],
+    [
+     "objeto_tipo",
+     "VARCHAR(60)",
+     "Sí",
+     "",
+     "Tipo del objeto que originó la alerta."
+    ],
+    [
+     "objeto_id",
+     "VARCHAR(40)",
+     "Sí",
+     "",
+     "Identificador del objeto que originó la alerta."
+    ],
+    [
+     "fecha_generacion",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "fecha_resolucion",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoAlerta (4.1.1)."
+    ],
+    [
+     "resuelta_por",
+     "NVARCHAR(150)",
+     "Sí",
+     "",
+     "Usuario o proceso automático que resolvió la situación (CU-83 A2)."
+    ]
+   ],
+   "extra": [
+    "CK_alertas_destino: rol_destino IS NOT NULL OR usuario_destino_id IS NOT NULL",
+    "CK_alertas_resolucion: (estado = 'Pendiente' AND fecha_resolucion IS NULL) OR (estado = 'Resuelta' AND fecha_resolucion IS NOT NULL)"
+   ]
+  },
+  {
+   "name": "alertas_vistas",
+   "ss": "SS-10",
+   "clase": "Alerta",
+   "desc": "Primera vez que cada usuario interno vio el detalle de una alerta (postcondición de CU-83).",
+   "cols": [
+    [
+     "alerta_id",
+     "BIGINT",
+     "No",
+     "PK, FK",
+     "→ alertas."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "PK",
+     "Usuario que vio la alerta (referencia validada por el servicio, como usuario_destino_id)."
+    ],
+    [
+     "fecha_hora",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "comunicaciones",
+   "ss": "SS-10",
+   "clase": "Comunicacion",
+   "desc": "Cola de comunicaciones salientes con su política de reintentos (RNF-09, CU-95).",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "tipo",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Valor de TipoComunicacion (4.1.1)."
+    ],
+    [
+     "canal",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Canal de envío; en esta versión solo correo electrónico."
+    ],
+    [
+     "destino",
+     "NVARCHAR(254)",
+     "No",
+     "",
+     "Dirección de destino."
+    ],
+    [
+     "plantilla",
+     "VARCHAR(60)",
+     "No",
+     "",
+     "Plantilla de mensaje."
+    ],
+    [
+     "datos_cifrados",
+     "VARBINARY(MAX)",
+     "Sí",
+     "",
+     "Datos variables del mensaje cifrados con la clave de la aplicación; incluye el enlace de una autorización, que nunca se guarda en claro. Se eliminan al finalizar la comunicación."
+    ],
+    [
+     "identificador_operacion",
+     "UNIQUEIDENTIFIER",
+     "No",
+     "UQ",
+     "Identificador enviado al proveedor para evitar duplicados."
+    ],
+    [
+     "origen_tipo",
+     "VARCHAR(40)",
+     "No",
+     "",
+     "Tipo de la operación de origen (AutorizacionTemporal, Oferta, Cuota…), que reemplaza las asociaciones del dominio para no depender de subsistemas superiores (RNF-09)."
+    ],
+    [
+     "origen_id",
+     "BIGINT",
+     "No",
+     "",
+     "Identificador de la operación de origen."
+    ],
+    [
+     "programada_para",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante a partir del cual puede enviarse (reintentos a 1, 3 y 5 minutos)."
+    ],
+    [
+     "intentos",
+     "TINYINT",
+     "No",
+     "",
+     "Cantidad de intentos realizados."
+    ],
+    [
+     "estado",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Valor de EstadoComunicacion (4.1.1)."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ],
+    [
+     "creado_en",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante de registro."
+    ]
+   ],
+   "extra": [
+    "CK_comunicaciones_intentos: intentos BETWEEN 0 AND 4"
+   ]
+  },
+  {
+   "name": "intentos_envio",
+   "ss": "SS-10",
+   "clase": "IntentoEnvio",
+   "desc": "Cada intento de envío de una comunicación y su resultado (RNF-09).",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "comunicacion_id",
+     "BIGINT",
+     "No",
+     "FK",
+     "→ comunicaciones."
+    ],
+    [
+     "fecha_hora",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "resultado",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Aceptado, FalloTransitorio, FalloDefinitivo o Incierto."
+    ],
+    [
+     "id_proveedor",
+     "VARCHAR(100)",
+     "Sí",
+     "",
+     "Identificador asignado por el proveedor."
+    ],
+    [
+     "detalle",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     "Código o mensaje del proveedor, sin datos sensibles."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "ejecuciones_proceso",
+   "ss": "SS-10",
+   "clase": "EjecucionProceso",
+   "desc": "Registro de cada ejecución de un proceso automático: inicio, fin, elementos procesados y errores (RNF-10).",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "proceso",
+     "VARCHAR(60)",
+     "No",
+     "",
+     "Nombre del comando spark (por ejemplo, cartera:punitorios)."
+    ],
+    [
+     "fecha_referencia",
+     "DATE",
+     "Sí",
+     "",
+     "Fecha de negocio procesada; permite detectar y recuperar ejecuciones omitidas."
+    ],
+    [
+     "inicio",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "fin",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "elementos_procesados",
+     "INT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "errores",
+     "INT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoEjecucion (4.1.1)."
+    ],
+    [
+     "detalle",
+     "NVARCHAR(2000)",
+     "Sí",
+     "",
+     "Resumen de errores."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "intercambios_externos",
+   "ss": "SS-10",
+   "clase": "(técnica)",
+   "desc": "Peticiones y respuestas intercambiadas con servicios externos, necesarias para la conciliación y el diagnóstico, sin datos sensibles (RNF-08, RNF-16).",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "servicio",
+     "VARCHAR(25)",
+     "No",
+     "",
+     "Valor de ServicioExterno (4.1.1)."
+    ],
+    [
+     "operacion",
+     "VARCHAR(60)",
+     "No",
+     "",
+     "Operación invocada."
+    ],
+    [
+     "referencia",
+     "VARCHAR(100)",
+     "Sí",
+     "",
+     "Referencia de la operación interna (orden, evaluación, comunicación)."
+    ],
+    [
+     "fecha_hora",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "duracion_ms",
+     "INT",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "codigo_respuesta",
+     "VARCHAR(20)",
+     "Sí",
+     "",
+     "Código HTTP o del proveedor; Timeout si se agotó la espera."
+    ],
+    [
+     "resumen",
+     "NVARCHAR(2000)",
+     "Sí",
+     "",
+     "Resumen de la petición y la respuesta, sin credenciales ni datos de tarjetas."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "roles",
+   "ss": "SS-01",
+   "clase": "Rol",
+   "desc": "Perfiles de usuario interno (RN-01, RN-06).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "codigo",
+     "VARCHAR(30)",
+     "No",
+     "UQ",
+     "Administrador, Gerente, AnalistaCredito o Cajero."
+    ],
+    [
+     "nombre",
+     "NVARCHAR(60)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "descripcion",
+     "NVARCHAR(255)",
+     "Sí",
+     "",
+     ""
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "permisos",
+   "ss": "SS-01",
+   "clase": "Permiso",
+   "desc": "Operaciones del sistema que pueden habilitarse para un rol (RNF-01).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "codigo",
+     "VARCHAR(80)",
+     "No",
+     "UQ",
+     "Identificador de la operación, verificado por el filtro de autorización (por ejemplo, cobros.registrar)."
+    ],
+    [
+     "descripcion",
+     "NVARCHAR(255)",
+     "No",
+     "",
+     ""
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "roles_permisos",
+   "ss": "SS-01",
+   "clase": "(asociación Rol–Permiso)",
+   "desc": "Resuelve la asociación muchos a muchos «habilita» entre roles y permisos.",
+   "cols": [
+    [
+     "rol_id",
+     "INT",
+     "No",
+     "PK, FK",
+     "→ roles."
+    ],
+    [
+     "permiso_id",
+     "INT",
+     "No",
+     "PK, FK",
+     "→ permisos."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "cuentas_acceso",
+   "ss": "SS-01",
+   "clase": "CuentaAcceso",
+   "desc": "Superclase de las cuentas de acceso (herencia por tablas de clase). El discriminador tipo_cuenta separa las cuentas del panel y del portal (RN-08).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "tipo_cuenta",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Discriminador de la generalización. Valores de TipoCuenta."
+    ],
+    [
+     "correo",
+     "NVARCHAR(254)",
+     "No",
+     "",
+     "Correo de acceso; único dentro de cada tipo de cuenta (RN-08)."
+    ],
+    [
+     "hash_contrasena",
+     "VARCHAR(255)",
+     "Sí",
+     "",
+     "Hash Argon2id generado con password_hash(); nulo hasta la activación (RN-62)."
+    ],
+    [
+     "correo_verificado",
+     "BIT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "estado",
+     "VARCHAR(25)",
+     "No",
+     "",
+     "Valor de EstadoCuenta (4.1.1)."
+    ],
+    [
+     "intentos_fallidos",
+     "TINYINT",
+     "No",
+     "",
+     "Intentos fallidos dentro de la ventana actual (RN-62)."
+    ],
+    [
+     "inicio_ventana_intentos",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     "Primer intento fallido de la ventana de 15 minutos."
+    ],
+    [
+     "bloqueada_hasta",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     "Fin del bloqueo temporal."
+    ],
+    [
+     "ultimo_acceso",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "version_seguridad",
+     "INT",
+     "No",
+     "",
+     "Se incrementa al desactivar, cambiar el rol o restablecer credenciales; las sesiones con un valor anterior se invalidan (RNF-11)."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ],
+    [
+     "creado_en",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante de registro."
+    ],
+    [
+     "actualizado_en",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     "Instante de la última modificación."
+    ]
+   ],
+   "extra": [
+    "UQ_cuentas_acceso_correo: única (tipo_cuenta, correo)",
+    "UQ_cuentas_acceso_id_tipo: única (id, tipo_cuenta)",
+    "CK_cuentas_acceso_contrasena: estado IN ('PendienteActivacion', 'Desactivada') OR hash_contrasena IS NOT NULL",
+    "CK_cuentas_acceso_intentos: intentos_fallidos BETWEEN 0 AND 5"
+   ]
+  },
+  {
+   "name": "usuarios_internos",
+   "ss": "SS-01",
+   "clase": "UsuarioInterno",
+   "desc": "Subclase de CuentaAcceso para el personal de la entidad. Comparte la clave primaria con cuentas_acceso.",
+   "cols": [
+    [
+     "id",
+     "INT",
+     "No",
+     "PK, FK",
+     "Clave primaria y foránea a cuentas_acceso."
+    ],
+    [
+     "tipo_cuenta",
+     "calculada",
+     "No",
+     "FK",
+     "Columna calculada que fija el discriminador y participa en la clave foránea compuesta."
+    ],
+    [
+     "rol_id",
+     "INT",
+     "No",
+     "FK",
+     "Rol único del usuario (RN-06). → roles."
+    ],
+    [
+     "nombre",
+     "NVARCHAR(80)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "apellido",
+     "NVARCHAR(80)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "tipo_documento",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de TipoDocumento (4.1.1)."
+    ],
+    [
+     "nro_documento",
+     "VARCHAR(15)",
+     "No",
+     "",
+     ""
+    ]
+   ],
+   "extra": [
+    "UQ_usuarios_internos_documento: única (tipo_documento, nro_documento)",
+    "FK_usuarios_internos_cuenta: (id, tipo_cuenta) → cuentas_acceso (id, tipo_cuenta)"
+   ]
+  },
+  {
+   "name": "cuentas_cliente",
+   "ss": "SS-01",
+   "clase": "CuentaCliente",
+   "desc": "Subclase de CuentaAcceso para el acceso al portal. El vínculo con el cliente se registra en clientes.cuenta_cliente_id; la rehabilitación reutiliza la cuenta existente (RN-08, RN-10).",
+   "cols": [
+    [
+     "id",
+     "INT",
+     "No",
+     "PK, FK",
+     "Clave primaria y foránea a cuentas_acceso."
+    ],
+    [
+     "tipo_cuenta",
+     "calculada",
+     "No",
+     "FK",
+     "Discriminador fijo."
+    ],
+    [
+     "fecha_activacion",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ]
+   ],
+   "extra": [
+    "FK_cuentas_cliente_cuenta: (id, tipo_cuenta) → cuentas_acceso (id, tipo_cuenta)"
+   ]
+  },
+  {
+   "name": "autorizaciones_temporales",
+   "ss": "SS-01",
+   "clase": "AutorizacionTemporal",
+   "desc": "Códigos o enlaces de un solo uso. Se guarda solo el hash SHA-256 del valor enviado (RN-03, RNF-14).",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "cuenta_acceso_id",
+     "INT",
+     "No",
+     "FK",
+     "→ cuentas_acceso."
+    ],
+    [
+     "proposito",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Valor de PropositoAutorizacion (4.1.1)."
+    ],
+    [
+     "hash_codigo",
+     "CHAR(64)",
+     "No",
+     "UQ",
+     "Hash SHA-256 en hexadecimal del código o enlace."
+    ],
+    [
+     "correo_destino",
+     "NVARCHAR(254)",
+     "Sí",
+     "",
+     "Nuevo correo a verificar en un cambio de correo (RN-58)."
+    ],
+    [
+     "emitida",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "vence",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "24 horas, 15 o 30 minutos según el propósito (RN-03)."
+    ],
+    [
+     "utilizada",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoAutorizacion (4.1.1)."
+    ]
+   ],
+   "extra": [
+    "UQ_autorizaciones_vigente: única (cuenta_acceso_id, proposito) cuando estado = 'Vigente'",
+    "CK_autorizaciones_vence: vence > emitida"
+   ]
+  },
+  {
+   "name": "clientes",
+   "ss": "SS-02",
+   "clase": "Cliente",
+   "desc": "Superclase del padrón de clientes (herencia por tablas de clase). Conserva los datos comunes a personas humanas y jurídicas.",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "tipo_cliente",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Discriminador de la generalización. Valores de TipoCliente."
+    ],
+    [
+     "cuit_cuil",
+     "CHAR(11)",
+     "Sí",
+     "",
+     "CUIT o CUIL sin guiones; obligatorio para personas jurídicas (RN-07, RN-75)."
+    ],
+    [
+     "denominacion",
+     "NVARCHAR(200)",
+     "No",
+     "",
+     "«Apellido, Nombre» o razón social, mantenida por la aplicación para la búsqueda (RNF-03)."
+    ],
+    [
+     "correo",
+     "NVARCHAR(254)",
+     "Sí",
+     "",
+     "Correo de contacto."
+    ],
+    [
+     "telefono",
+     "VARCHAR(30)",
+     "Sí",
+     "",
+     "Teléfono informativo; no identifica (RN-08)."
+    ],
+    [
+     "domicilio",
+     "NVARCHAR(200)",
+     "No",
+     "",
+     "Calle, número, piso y departamento del domicilio real o legal."
+    ],
+    [
+     "ingresos_declarados",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Ingresos netos mensuales declarados."
+    ],
+    [
+     "localidad_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Localidad del domicilio; obligatoria en el alta y en cada modificación (D-18), nula en clientes anteriores. → localidades."
+    ],
+    [
+     "codigo_postal",
+     "VARCHAR(8)",
+     "Sí",
+     "",
+     "Código postal: cuatro dígitos o CPA de ocho caracteres (por ejemplo, N3350ABC)."
+    ],
+    [
+     "categoria_ingresos",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Valor de CategoriaIngresos (4.1.1)."
+    ],
+    [
+     "categoria_monotributo",
+     "CHAR(1)",
+     "Sí",
+     "",
+     "Categoría del monotributo; obligatoria para los monotributistas desde D-26, nula en las demás categorías. Valores de CategoriaMonotributo."
+    ],
+    [
+     "persona_expuesta",
+     "BIT",
+     "Sí",
+     "",
+     "Declaración jurada de persona expuesta políticamente (RN-80); nula si el cliente registrado antes de D-31 todavía no la declaró."
+    ],
+    [
+     "fecha_declaracion_pep",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     "Fecha de la declaración."
+    ],
+    [
+     "estado",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de EstadoCliente (4.1.1)."
+    ],
+    [
+     "cuenta_cliente_id",
+     "INT",
+     "Sí",
+     "FK, UQ",
+     "Cuenta de acceso al portal; nula hasta que el cliente la solicita. → cuentas_cliente."
+    ],
+    [
+     "fecha_alta",
+     "DATE",
+     "No",
+     "",
+     "Fecha local de alta en el padrón, informada por la aplicación (antigüedad, RN-69)."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ],
+    [
+     "creado_en",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante de registro."
+    ],
+    [
+     "actualizado_en",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     "Instante de la última modificación."
+    ]
+   ],
+   "extra": [
+    "UQ_clientes_cuit: única (cuit_cuil) cuando cuit_cuil IS NOT NULL",
+    "UQ_clientes_id_tipo: única (id, tipo_cliente)",
+    "CK_clientes_cuit_juridica: tipo_cliente = 'PersonaHumana' OR cuit_cuil IS NOT NULL",
+    "CK_clientes_cuit_formato: cuit_cuil IS NULL OR cuit_cuil NOT LIKE '%[^0-9]%'",
+    "CK_clientes_categoria: (tipo_cliente = 'PersonaJuridica' AND categoria_ingresos = 'Empresa') OR (tipo_cliente = 'PersonaHumana' AND categoria_ingresos <> 'Empresa')",
+    "CK_clientes_ingresos: ingresos_declarados >= 0",
+    "CK_clientes_monotributo: categoria_monotributo IS NULL OR categoria_ingresos = 'Monotributista'",
+    "CK_clientes_declaracion_pep: (persona_expuesta IS NULL AND fecha_declaracion_pep IS NULL) OR (persona_expuesta IS NOT NULL AND fecha_declaracion_pep IS NOT NULL)"
+   ]
+  },
+  {
+   "name": "personas_humanas",
+   "ss": "SS-02",
+   "clase": "PersonaHumana",
+   "desc": "Subclase de Cliente identificada por su documento.",
+   "cols": [
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "PK, FK",
+     "Clave primaria y foránea a clientes."
+    ],
+    [
+     "tipo_cliente",
+     "calculada",
+     "No",
+     "FK",
+     "Discriminador fijo."
+    ],
+    [
+     "tipo_documento",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de TipoDocumento (4.1.1)."
+    ],
+    [
+     "nro_documento",
+     "VARCHAR(15)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "nombre",
+     "NVARCHAR(80)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "apellido",
+     "NVARCHAR(80)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "fecha_nacimiento",
+     "DATE",
+     "No",
+     "",
+     "Utilizada para los límites de edad de la línea (RN-14)."
+    ],
+    [
+     "estado_civil",
+     "VARCHAR(20)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "ocupacion",
+     "NVARCHAR(100)",
+     "Sí",
+     "",
+     "Actividad laboral o profesional principal; obligatoria desde D-31 (RN-80)."
+    ],
+    [
+     "nacionalidad",
+     "NVARCHAR(60)",
+     "Sí",
+     "",
+     "Obligatoria desde D-31 (RN-80); nula en clientes anteriores hasta su próxima modificación."
+    ],
+    [
+     "empleador",
+     "NVARCHAR(150)",
+     "Sí",
+     "",
+     ""
+    ]
+   ],
+   "extra": [
+    "UQ_personas_humanas_documento: única (tipo_documento, nro_documento)",
+    "FK_personas_humanas_cliente: (cliente_id, tipo_cliente) → clientes (id, tipo_cliente)"
+   ]
+  },
+  {
+   "name": "personas_juridicas",
+   "ss": "SS-02",
+   "clase": "PersonaJuridica",
+   "desc": "Subclase de Cliente para pequeñas y medianas empresas locales (RN-75).",
+   "cols": [
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "PK, FK",
+     "Clave primaria y foránea a clientes."
+    ],
+    [
+     "tipo_cliente",
+     "calculada",
+     "No",
+     "FK",
+     "Discriminador fijo."
+    ],
+    [
+     "razon_social",
+     "NVARCHAR(200)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "fecha_constitucion",
+     "DATE",
+     "No",
+     "",
+     "Utilizada para la antigüedad mínima de la línea (RN-14)."
+    ],
+    [
+     "actividad_principal",
+     "NVARCHAR(150)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "representante_nombre",
+     "NVARCHAR(150)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "representante_documento",
+     "VARCHAR(15)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "representante_cargo",
+     "NVARCHAR(80)",
+     "No",
+     "",
+     ""
+    ]
+   ],
+   "extra": [
+    "FK_personas_juridicas_cliente: (cliente_id, tipo_cliente) → clientes (id, tipo_cliente)"
+   ]
+  },
+  {
+   "name": "documentos_legajo",
+   "ss": "SS-02",
+   "clase": "DocumentoLegajo",
+   "desc": "Documentos incorporados al legajo. El archivo se guarda fuera del directorio público con nombre aleatorio (RNF-12); un reemplazo crea un registro nuevo que referencia al anterior (RN-44).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "→ clientes."
+    ],
+    [
+     "tipo_documentacion_id",
+     "INT",
+     "No",
+     "FK",
+     "→ tipos_documentacion."
+    ],
+    [
+     "nombre_original",
+     "NVARCHAR(255)",
+     "No",
+     "",
+     "Nombre del archivo subido, solo informativo."
+    ],
+    [
+     "ruta_archivo",
+     "VARCHAR(260)",
+     "No",
+     "UQ",
+     "Ruta relativa en el volumen de adjuntos, con nombre aleatorio."
+    ],
+    [
+     "tipo_mime",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "application/pdf, image/jpeg o image/png, validado por su contenido."
+    ],
+    [
+     "tamano_bytes",
+     "INT",
+     "No",
+     "",
+     "Hasta 5 MB."
+    ],
+    [
+     "hash_sha256",
+     "CHAR(64)",
+     "No",
+     "",
+     "Código de integridad del archivo."
+    ],
+    [
+     "fecha_incorporacion",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "vigencia_hasta",
+     "DATE",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "reemplaza_documento_id",
+     "INT",
+     "Sí",
+     "FK, UQ",
+     "Documento anterior que este reemplaza. → documentos_legajo."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Usuario que lo incorporó. → usuarios_internos."
+    ]
+   ],
+   "extra": [
+    "CK_documentos_legajo_mime: tipo_mime IN ('application/pdf', 'image/jpeg', 'image/png')",
+    "CK_documentos_legajo_tamano: tamano_bytes BETWEEN 1 AND 5242880"
+   ]
+  },
+  {
+   "name": "consentimientos",
+   "ss": "SS-02",
+   "clase": "Consentimiento",
+   "desc": "Historial de aceptaciones y revocaciones; rige el último registro de cada tipo (RN-64, RNF-14).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "→ clientes."
+    ],
+    [
+     "tipo",
+     "VARCHAR(25)",
+     "No",
+     "",
+     "Valor de TipoConsentimiento (4.1.1)."
+    ],
+    [
+     "otorgado",
+     "BIT",
+     "No",
+     "",
+     "1 = otorgado, 0 = revocado."
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "medio",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de MedioConsentimiento (4.1.1)."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "pre_registros",
+   "ss": "SS-02",
+   "clase": "PreRegistro",
+   "desc": "Datos que una persona que todavía no es cliente registra en el portal para que el Analista complete su alta (CU-104, D-42). No crea un cliente ni habilita el portal.",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "tipo_documento",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de TipoDocumento (4.1.1)."
+    ],
+    [
+     "nro_documento",
+     "VARCHAR(15)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cuit_cuil",
+     "CHAR(11)",
+     "No",
+     "",
+     "CUIL sin guiones, con su dígito verificador."
+    ],
+    [
+     "nombre",
+     "NVARCHAR(80)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "apellido",
+     "NVARCHAR(80)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "correo",
+     "NVARCHAR(254)",
+     "No",
+     "",
+     "Correo de contacto; se verifica con el enlace enviado (RN-03)."
+    ],
+    [
+     "telefono",
+     "VARCHAR(30)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "hash_codigo",
+     "CHAR(64)",
+     "Sí",
+     "",
+     "Hash SHA-256 del enlace de verificación vigente; nulo una vez verificado."
+    ],
+    [
+     "vence",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Vencimiento del enlace de verificación (30 minutos, RN-03)."
+    ],
+    [
+     "fecha_verificacion",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "fecha_politica",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Aceptación de la política de tratamiento de datos personales (RN-64)."
+    ],
+    [
+     "estado",
+     "VARCHAR(25)",
+     "No",
+     "",
+     "Valor de EstadoPreRegistro (4.1.1)."
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Cliente registrado al completar el alta (CU-11). → clientes."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Analista que completó el alta o descartó el pre-registro. → usuarios_internos."
+    ],
+    [
+     "motivo_descarte",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "ip_origen",
+     "VARCHAR(45)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "creado_en",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante de registro."
+    ],
+    [
+     "actualizado_en",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     "Instante de la última modificación."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ]
+   ],
+   "extra": [
+    "UQ_pre_registros_hash_codigo: única (hash_codigo) cuando hash_codigo IS NOT NULL",
+    "CK_pre_registros_completado: estado <> 'Completado' OR cliente_id IS NOT NULL",
+    "CK_pre_registros_descarte: estado <> 'Descartado' OR motivo_descarte IS NOT NULL"
+   ]
+  },
+  {
+   "name": "solicitudes_derechos",
+   "ss": "SS-02",
+   "clase": "SolicitudDerechos",
+   "desc": "Pedido de un cliente para ejercer un derecho sobre sus datos personales, recibido por el portal o en la sucursal, con su plazo legal y su respuesta (CU-108, D-64).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "→ clientes."
+    ],
+    [
+     "tipo",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Valor de TipoDerecho (4.1.1)."
+    ],
+    [
+     "detalle",
+     "NVARCHAR(1000)",
+     "No",
+     "",
+     "Qué pide la persona: los datos que quiere ver, corregir o suprimir, o por qué pide la revisión."
+    ],
+    [
+     "solicitud_id",
+     "INT",
+     "Sí",
+     "",
+     "Solicitud de crédito cuya valoración automatizada se pide revisar (art. 20); obligatoria en ese tipo. Sin clave foránea: SS-04 ya depende de SS-02 y la referencia se valida en el servicio."
+    ],
+    [
+     "canal",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de CanalDerecho (4.1.1)."
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoDerecho (4.1.1)."
+    ],
+    [
+     "vence",
+     "DATE",
+     "No",
+     "",
+     "Fecha límite de respuesta: 10 días corridos (acceso y revisión) o 5 días hábiles (rectificación, actualización y supresión) desde la recepción (RN-85)."
+    ],
+    [
+     "fecha_resolucion",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "respuesta",
+     "NVARCHAR(1000)",
+     "Sí",
+     "",
+     "Respuesta a la persona; obligatoria al atender o denegar (RN-86)."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Usuario que atendió o denegó la solicitud. → usuarios_internos."
+    ],
+    [
+     "creado_en",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante de registro."
+    ],
+    [
+     "actualizado_en",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     "Instante de la última modificación."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ]
+   ],
+   "extra": [
+    "CK_solicitudes_derechos_revision: tipo <> 'RevisionAutomatizada' OR solicitud_id IS NOT NULL",
+    "CK_solicitudes_derechos_respuesta: estado = 'Pendiente' OR (respuesta IS NOT NULL AND fecha_resolucion IS NOT NULL AND usuario_id IS NOT NULL)"
+   ]
+  },
+  {
+   "name": "lineas_credito",
+   "ss": "SS-03",
+   "clase": "LineaCredito",
+   "desc": "Productos crediticios ofrecidos por la entidad.",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "codigo",
+     "VARCHAR(20)",
+     "No",
+     "UQ",
+     ""
+    ],
+    [
+     "nombre",
+     "NVARCHAR(100)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "descripcion",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoLinea (4.1.1)."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ],
+    [
+     "creado_en",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante de registro."
+    ],
+    [
+     "actualizado_en",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     "Instante de la última modificación."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "versiones_condiciones",
+   "ss": "SS-03",
+   "clase": "VersionCondiciones",
+   "desc": "Condiciones versionadas de una línea. Una versión registrada no se modifica: los cambios generan una versión nueva (RN-15).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "linea_credito_id",
+     "INT",
+     "No",
+     "FK",
+     "→ lineas_credito."
+    ],
+    [
+     "numero",
+     "INT",
+     "No",
+     "",
+     "Número correlativo dentro de la línea."
+    ],
+    [
+     "vigente_desde",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "tna",
+     "DECIMAL(18,12)",
+     "No",
+     "",
+     "Tasa nominal anual en tanto por uno."
+    ],
+    [
+     "gasto_otorgamiento_pct",
+     "DECIMAL(18,12)",
+     "No",
+     "",
+     "Porcentaje del capital en tanto por uno (RN-68)."
+    ],
+    [
+     "gasto_administrativo_cuota",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Gasto fijo por cuota (RN-68); 0 cuando el gasto es porcentual."
+    ],
+    [
+     "tipo_gasto_administrativo",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Importe fijo por cuota o porcentaje del capital en cada cuota (D-28). Valores de TipoGastoAdministrativo."
+    ],
+    [
+     "gasto_administrativo_pct",
+     "DECIMAL(18,12)",
+     "Sí",
+     "",
+     "Porcentaje del capital que se cobra en cada cuota, en tanto por uno (D-28); nulo si el gasto es fijo."
+    ],
+    [
+     "monto_minimo",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "monto_maximo",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cuotas_minimas",
+     "SMALLINT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cuotas_maximas",
+     "SMALLINT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "edad_minima",
+     "TINYINT",
+     "Sí",
+     "",
+     "Solo personas humanas."
+    ],
+    [
+     "edad_maxima",
+     "TINYINT",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "antiguedad_minima_meses",
+     "SMALLINT",
+     "Sí",
+     "",
+     "Solo personas jurídicas."
+    ],
+    [
+     "admite_persona_humana",
+     "BIT",
+     "No",
+     "",
+     "Reemplaza el atributo tiposClienteAdmitidos del dominio."
+    ],
+    [
+     "admite_persona_juridica",
+     "BIT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "vigencia_inicio",
+     "DATE",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "vigencia_fin",
+     "DATE",
+     "No",
+     "",
+     ""
+    ]
+   ],
+   "extra": [
+    "UQ_versiones_condiciones_numero: única (linea_credito_id, numero)",
+    "CK_versiones_condiciones_montos: monto_minimo > 0 AND monto_minimo < monto_maximo",
+    "CK_versiones_condiciones_cuotas: cuotas_minimas >= 1 AND cuotas_minimas < cuotas_maximas",
+    "CK_versiones_condiciones_edades: edad_minima IS NULL OR edad_maxima IS NULL OR edad_minima < edad_maxima",
+    "CK_versiones_condiciones_gasto_administrativo: (tipo_gasto_administrativo = 'Fijo' AND gasto_administrativo_pct IS NULL) OR (tipo_gasto_administrativo = 'Porcentual' AND gasto_administrativo_pct > 0 AND gasto_administrativo_pct <= 0.1 AND gasto_administrativo_cuota = 0)",
+    "CK_versiones_condiciones_vigencia: vigencia_inicio <= vigencia_fin",
+    "CK_versiones_condiciones_tasas: tna >= 0 AND gasto_otorgamiento_pct >= 0 AND gasto_otorgamiento_pct < 1 AND gasto_administrativo_cuota >= 0",
+    "CK_versiones_condiciones_tipos: admite_persona_humana = 1 OR admite_persona_juridica = 1"
+   ]
+  },
+  {
+   "name": "condiciones_categorias",
+   "ss": "SS-03",
+   "clase": "(atributo multivaluado)",
+   "desc": "Categorías de ingresos admitidas por una versión; normaliza el atributo categoriasAdmitidas del dominio.",
+   "cols": [
+    [
+     "version_condiciones_id",
+     "INT",
+     "No",
+     "PK, FK",
+     "→ versiones_condiciones."
+    ],
+    [
+     "categoria_ingresos",
+     "VARCHAR(20)",
+     "No",
+     "PK",
+     "Valor de CategoriaIngresos (4.1.1)."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "requisitos_documentales",
+   "ss": "SS-03",
+   "clase": "RequisitoDocumental",
+   "desc": "Documentación exigida por una versión según la categoría de ingresos (RN-11).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "version_condiciones_id",
+     "INT",
+     "No",
+     "FK",
+     "→ versiones_condiciones."
+    ],
+    [
+     "tipo_documentacion_id",
+     "INT",
+     "No",
+     "FK",
+     "→ tipos_documentacion."
+    ],
+    [
+     "categoria_ingresos",
+     "VARCHAR(20)",
+     "Sí",
+     "",
+     "Nulo cuando el requisito aplica a todas las categorías. Valores de CategoriaIngresos."
+    ],
+    [
+     "obligatorio",
+     "BIT",
+     "No",
+     "",
+     ""
+    ]
+   ],
+   "extra": [
+    "UQ_requisitos_documentales: única (version_condiciones_id, tipo_documentacion_id, categoria_ingresos)"
+   ]
+  },
+  {
+   "name": "dias_no_habiles",
+   "ss": "SS-04",
+   "clase": "DiaNoHabil",
+   "desc": "Calendario operativo para el cómputo de horas hábiles de las aprobaciones (RN-49, CU-82).",
+   "cols": [
+    [
+     "fecha",
+     "DATE",
+     "No",
+     "PK",
+     ""
+    ],
+    [
+     "descripcion",
+     "NVARCHAR(150)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "tipo",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de TipoDiaNoHabil (4.1.1)."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "simulaciones_comparativas",
+   "ss": "SS-04",
+   "clase": "SimulacionComparativa",
+   "desc": "Simulación de todas las líneas admitidas para un cliente con una sola capacidad de pago (CU-99, D-10). La alternativa recomendada de cada línea viable se guarda como una simulación vinculada, que puede formalizarse con CU-22; las líneas no viables se conservan con su motivo. No genera solicitud ni deuda (RN-17).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "→ clientes."
+    ],
+    [
+     "version_parametros_id",
+     "INT",
+     "No",
+     "FK",
+     "Parámetros de estructuración aplicados. → versiones_parametros."
+    ],
+    [
+     "fecha_generacion",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "ingresos_considerados",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "obligaciones_vigentes",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "capacidad_pago",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Capacidad de pago común a todas las líneas (RN-22)."
+    ],
+    [
+     "importe_pedido",
+     "DECIMAL(19,2)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "cuotas_pedidas",
+     "SMALLINT",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "criterio",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Orden de las alternativas: mayor monto o menor CFTEA. Valores de CriterioComparacion."
+    ],
+    [
+     "lineas_no_viables",
+     "NVARCHAR(MAX)",
+     "Sí",
+     "",
+     "Líneas descartadas con su motivo, en JSON."
+    ],
+    [
+     "vence",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Generación + 7 días corridos (RN-48)."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "→ usuarios_internos."
+    ]
+   ],
+   "extra": [
+    "CK_simulaciones_comparativas_pedido: (importe_pedido IS NULL OR importe_pedido > 0) AND (cuotas_pedidas IS NULL OR cuotas_pedidas > 0)",
+    "CK_simulaciones_comparativas_no_viables: lineas_no_viables IS NULL OR ISJSON(lineas_no_viables) = 1"
+   ]
+  },
+  {
+   "name": "simulaciones",
+   "ss": "SS-04",
+   "clase": "Simulacion",
+   "desc": "Cálculos preliminares; no generan solicitud ni deuda (RN-17).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "→ clientes."
+    ],
+    [
+     "version_condiciones_id",
+     "INT",
+     "No",
+     "FK",
+     "→ versiones_condiciones."
+    ],
+    [
+     "fecha_generacion",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cantidad_cuotas",
+     "SMALLINT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "valor_cuota",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Cuota total de la primera cuota (RN-68)."
+    ],
+    [
+     "tea",
+     "DECIMAL(18,12)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cftea",
+     "DECIMAL(18,12)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "vence",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Generación + 7 días corridos (RN-48)."
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoVigencia (4.1.1)."
+    ],
+    [
+     "simulacion_comparativa_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Simulación comparativa que la generó (CU-99). → simulaciones_comparativas."
+    ],
+    [
+     "posicion",
+     "INT",
+     "Sí",
+     "",
+     "Orden de la alternativa dentro de la comparación (migración 32, H-22)."
+    ]
+   ],
+   "extra": [
+    "CK_simulaciones_comparativa: (simulacion_comparativa_id IS NULL AND posicion IS NULL) OR (simulacion_comparativa_id IS NOT NULL AND posicion >= 1)"
+   ]
+  },
+  {
+   "name": "solicitudes_credito",
+   "ss": "SS-04",
+   "clase": "SolicitudCredito",
+   "desc": "Peticiones formales de financiación; su ciclo de vida se describe en 4.2.3.",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "numero",
+     "INT",
+     "No",
+     "UQ",
+     "Número visible, asignado por secuencia."
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "→ clientes."
+    ],
+    [
+     "version_condiciones_id",
+     "INT",
+     "No",
+     "FK",
+     "Versión con la que se rige (RN-15). → versiones_condiciones."
+    ],
+    [
+     "simulacion_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Simulación de origen. → simulaciones."
+    ],
+    [
+     "origen",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de OrigenSolicitud (4.1.1)."
+    ],
+    [
+     "fecha_registro",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cantidad_cuotas",
+     "SMALLINT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "estado",
+     "VARCHAR(30)",
+     "No",
+     "",
+     "Valor de EstadoSolicitud (4.1.1)."
+    ],
+    [
+     "tipo_rechazo",
+     "VARCHAR(10)",
+     "Sí",
+     "",
+     "Valor de TipoRechazo (4.1.1)."
+    ],
+    [
+     "motivo_cancelacion",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "ultimo_movimiento",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Base del control de inactividad de 30 días (RN-72)."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Analista que la registró; nulo si la originó el cliente al aceptar una oferta (CU-52, D-43). → usuarios_internos."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ]
+   ],
+   "extra": [
+    "CK_solicitudes_responsable: origen = 'Oferta' OR usuario_id IS NOT NULL",
+    "CK_solicitudes_rechazo: (estado = 'Rechazada' AND tipo_rechazo IS NOT NULL) OR (estado <> 'Rechazada' AND tipo_rechazo IS NULL)",
+    "CK_solicitudes_cancelacion: estado <> 'Cancelada' OR motivo_cancelacion IS NOT NULL",
+    "CK_solicitudes_importe: importe > 0 AND cantidad_cuotas > 0"
+   ]
+  },
+  {
+   "name": "transiciones_solicitud",
+   "ss": "SS-04",
+   "clase": "(historial de estados)",
+   "desc": "Historial de cambios de estado de la solicitud: origen, destino, instante, responsable y motivo (3.5.3).",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "solicitud_id",
+     "INT",
+     "No",
+     "FK",
+     "→ solicitudes_credito."
+    ],
+    [
+     "estado_origen",
+     "VARCHAR(30)",
+     "Sí",
+     "",
+     "Nulo en el registro inicial. Valores de EstadoSolicitud."
+    ],
+    [
+     "estado_destino",
+     "VARCHAR(30)",
+     "No",
+     "",
+     "Valor de EstadoSolicitud (4.1.1)."
+    ],
+    [
+     "fecha_hora",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "FK",
+     "→ usuarios_internos."
+    ],
+    [
+     "proceso",
+     "VARCHAR(60)",
+     "Sí",
+     "",
+     "Comando que produjo la transición, si fue automática."
+    ],
+    [
+     "motivo",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     ""
+    ]
+   ],
+   "extra": [
+    "CK_transiciones_responsable: usuario_id IS NOT NULL OR proceso IS NOT NULL"
+   ]
+  },
+  {
+   "name": "revisiones_documentales",
+   "ss": "SS-04",
+   "clase": "RevisionDocumental",
+   "desc": "Verificaciones de la documentación de una solicitud para su versión de condiciones (3.5.4).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "solicitud_id",
+     "INT",
+     "No",
+     "FK",
+     "→ solicitudes_credito."
+    ],
+    [
+     "version_condiciones_id",
+     "INT",
+     "No",
+     "FK",
+     "→ versiones_condiciones."
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "estado",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Valor de EstadoRevision (4.1.1)."
+    ],
+    [
+     "observaciones",
+     "NVARCHAR(1000)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "motivo_rechazo",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Analista que la resolvió. → usuarios_internos."
+    ]
+   ],
+   "extra": [
+    "CK_revisiones_rechazo: estado <> 'Rechazada' OR motivo_rechazo IS NOT NULL"
+   ]
+  },
+  {
+   "name": "verificaciones_documento",
+   "ss": "SS-04",
+   "clase": "VerificacionDocumento",
+   "desc": "Resultado de la verificación de cada documento del legajo dentro de una revisión.",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "revision_documental_id",
+     "INT",
+     "No",
+     "FK",
+     "→ revisiones_documentales."
+    ],
+    [
+     "documento_legajo_id",
+     "INT",
+     "No",
+     "FK",
+     "→ documentos_legajo."
+    ],
+    [
+     "resultado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de ResultadoVerificacion (4.1.1)."
+    ],
+    [
+     "motivo_observacion",
+     "VARCHAR(15)",
+     "Sí",
+     "",
+     "Valor de MotivoObservacion (4.1.1)."
+    ],
+    [
+     "observacion",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "fecha_verificacion",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ]
+   ],
+   "extra": [
+    "UQ_verificaciones_documento: única (revision_documental_id, documento_legajo_id)",
+    "CK_verificaciones_motivo: resultado = 'Conforme' OR motivo_observacion IS NOT NULL"
+   ]
+  },
+  {
+   "name": "evaluaciones_crediticias",
+   "ss": "SS-04",
+   "clase": "EvaluacionCrediticia",
+   "desc": "Análisis de riesgo con sus dimensiones independientes (3.5.5). La contingencia es una nueva fila vinculada con el intento no completado (RN-21).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "solicitud_id",
+     "INT",
+     "No",
+     "FK",
+     "→ solicitudes_credito."
+    ],
+    [
+     "version_parametros_id",
+     "INT",
+     "No",
+     "FK",
+     "Parámetros de evaluación aplicados (RN-20). → versiones_parametros."
+    ],
+    [
+     "evaluacion_origen_id",
+     "INT",
+     "Sí",
+     "FK, UQ",
+     "Evaluación automática no completada a la que responde la contingencia. → evaluaciones_crediticias."
+    ],
+    [
+     "modalidad",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de ModalidadEvaluacion (4.1.1)."
+    ],
+    [
+     "procesamiento",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de EstadoProcesamiento (4.1.1)."
+    ],
+    [
+     "resultado",
+     "VARCHAR(25)",
+     "Sí",
+     "",
+     "Valor de ResultadoEvaluacion (4.1.1)."
+    ],
+    [
+     "puntaje",
+     "DECIMAL(5,2)",
+     "Sí",
+     "",
+     "0 a 100 (RN-69)."
+    ],
+    [
+     "categoria_riesgo",
+     "CHAR(1)",
+     "Sí",
+     "",
+     "Valor de CategoriaRiesgo (4.1.1)."
+    ],
+    [
+     "indicadores",
+     "NVARCHAR(MAX)",
+     "Sí",
+     "",
+     "Valor y peso de cada indicador en JSON (RN-69)."
+    ],
+    [
+     "fecha_inicio",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "fecha_finalizacion",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "vence",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     "Finalización + 30 días corridos (RN-20)."
+    ],
+    [
+     "vigencia",
+     "VARCHAR(10)",
+     "Sí",
+     "",
+     "Valor de EstadoVigenciaEvaluacion (4.1.1)."
+    ],
+    [
+     "motivo_no_completada",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "recomendacion",
+     "NVARCHAR(1000)",
+     "Sí",
+     "",
+     "Recomendación del Analista (contingencia)."
+    ],
+    [
+     "justificacion",
+     "NVARCHAR(2000)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Analista de la contingencia. → usuarios_internos."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ]
+   ],
+   "extra": [
+    "UQ_evaluaciones_vigente: única (solicitud_id) cuando vigencia = 'Vigente'",
+    "CK_evaluaciones_finalizada: (procesamiento = 'Finalizada' AND resultado IS NOT NULL AND vigencia IS NOT NULL AND vence IS NOT NULL) OR (procesamiento <> 'Finalizada' AND resultado IS NULL AND vigencia IS NULL)",
+    "CK_evaluaciones_contingencia: modalidad = 'Automatica' OR (evaluacion_origen_id IS NOT NULL AND recomendacion IS NOT NULL AND justificacion IS NOT NULL AND usuario_id IS NOT NULL AND (resultado IS NULL OR resultado = 'RequiereAnalisisGerencial'))",
+    "CK_evaluaciones_puntaje: puntaje IS NULL OR puntaje BETWEEN 0 AND 100",
+    "CK_evaluaciones_indicadores: indicadores IS NULL OR ISJSON(indicadores) = 1"
+   ]
+  },
+  {
+   "name": "antecedentes_externos",
+   "ss": "SS-04",
+   "clase": "AntecedenteExterno",
+   "desc": "Información obtenida de la Central de Deudores para una evaluación.",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "evaluacion_id",
+     "INT",
+     "No",
+     "FK",
+     "→ evaluaciones_crediticias."
+    ],
+    [
+     "fuente",
+     "VARCHAR(30)",
+     "No",
+     "",
+     "Servicio consultado (por ejemplo, BCRA-CENDEU) o Manual en contingencia."
+    ],
+    [
+     "entidad",
+     "NVARCHAR(150)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "situacion",
+     "TINYINT",
+     "No",
+     "",
+     "Situación 1 a 6 informada."
+    ],
+    [
+     "monto",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "periodo",
+     "CHAR(6)",
+     "No",
+     "",
+     "Período informado con formato AAAAMM."
+    ]
+   ],
+   "extra": [
+    "CK_antecedentes_situacion: situacion BETWEEN 1 AND 6"
+   ]
+  },
+  {
+   "name": "estructuraciones",
+   "ss": "SS-04",
+   "clase": "Estructuracion",
+   "desc": "Determinación de la capacidad de pago y del monto máximo financiable (RF-14, CU-87).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "solicitud_id",
+     "INT",
+     "No",
+     "FK",
+     "→ solicitudes_credito."
+    ],
+    [
+     "version_parametros_id",
+     "INT",
+     "No",
+     "FK",
+     "Parámetros de estructuración aplicados. → versiones_parametros."
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "ingresos_considerados",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "obligaciones_vigentes",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Cuotas vigentes y comprometidas del cliente (RN-18)."
+    ],
+    [
+     "capacidad_pago",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "monto_maximo_financiable",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "alternativas_financiacion",
+   "ss": "SS-04",
+   "clase": "AlternativaFinanciacion",
+   "desc": "Combinaciones viables de importe y plazo (RN-23, RN-48).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "estructuracion_id",
+     "INT",
+     "No",
+     "FK",
+     "→ estructuraciones."
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cantidad_cuotas",
+     "SMALLINT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "valor_cuota",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "tea",
+     "DECIMAL(18,12)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cftea",
+     "DECIMAL(18,12)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "total_a_pagar",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "vence",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Generación + 7 días corridos (RN-48)."
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoAlternativa (4.1.1)."
+    ],
+    [
+     "motivo_descarte",
+     "NVARCHAR(300)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "fecha_conformidad",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "medio_conformidad",
+     "NVARCHAR(100)",
+     "Sí",
+     "",
+     ""
+    ]
+   ],
+   "extra": [
+    "UQ_alternativas_confirmada: única (estructuracion_id) cuando estado = 'Confirmada'",
+    "CK_alternativas_conformidad: estado <> 'Confirmada' OR fecha_conformidad IS NOT NULL"
+   ]
+  },
+  {
+   "name": "resoluciones",
+   "ss": "SS-04",
+   "clase": "Resolucion",
+   "desc": "Decisiones sobre una solicitud, automáticas o gerenciales. La aprobación conserva su vencimiento calculado (RN-49).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "solicitud_id",
+     "INT",
+     "No",
+     "FK",
+     "→ solicitudes_credito."
+    ],
+    [
+     "decision",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Valor de DecisionResolucion (4.1.1)."
+    ],
+    [
+     "fundamento",
+     "NVARCHAR(2000)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "automatica",
+     "BIT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Gerente que resolvió; nulo si fue automática. → usuarios_internos."
+    ],
+    [
+     "alternativa_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Plan aprobado (RN-22). → alternativas_financiacion."
+    ],
+    [
+     "importe_aprobado",
+     "DECIMAL(19,2)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "cuotas_aprobadas",
+     "SMALLINT",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "vence_aprobacion",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     "72 horas hábiles calculadas al registrar la aprobación (RN-49)."
+    ],
+    [
+     "vigente",
+     "BIT",
+     "No",
+     "",
+     "0 cuando la aprobación quedó sin efecto (RN-61)."
+    ],
+    [
+     "etapa_retorno",
+     "VARCHAR(15)",
+     "Sí",
+     "",
+     "Etapa indicada en una devolución para revisión. Valores de EtapaRetorno."
+    ]
+   ],
+   "extra": [
+    "UQ_resoluciones_aprobacion_vigente: única (solicitud_id) cuando decision = 'Aprobada' AND vigente = 1",
+    "CK_resoluciones_responsable: (automatica = 1 AND usuario_id IS NULL) OR (automatica = 0 AND usuario_id IS NOT NULL AND fundamento IS NOT NULL)",
+    "CK_resoluciones_aprobacion: decision <> 'Aprobada' OR (vence_aprobacion IS NOT NULL AND importe_aprobado IS NOT NULL AND cuotas_aprobadas IS NOT NULL)",
+    "CK_resoluciones_devolucion: decision <> 'DevueltaRevision' OR etapa_retorno IS NOT NULL"
+   ]
+  },
+  {
+   "name": "contratos_prestamo",
+   "ss": "SS-04",
+   "clase": "ContratoPrestamo",
+   "desc": "Contrato de préstamo generado para cada aprobación vigente, con la constancia firmada incorporada al legajo y la fecha en que el cliente recibió el contrato, que inicia el plazo de revocación (RN-78, RN-79, D-31).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "solicitud_id",
+     "INT",
+     "No",
+     "FK",
+     "→ solicitudes_credito."
+    ],
+    [
+     "resolucion_id",
+     "INT",
+     "No",
+     "FK, UQ",
+     "Aprobación cuyas condiciones instrumenta. → resoluciones."
+    ],
+    [
+     "fecha_generacion",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "documento_legajo_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Copia escaneada de la constancia firmada (tipo CONTRATO_FIRMADO). → documentos_legajo."
+    ],
+    [
+     "fecha_recepcion",
+     "DATE",
+     "Sí",
+     "",
+     "Día en que el cliente recibió su ejemplar firmado."
+    ],
+    [
+     "fecha_registro",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Analista que incorporó la constancia. → usuarios_internos."
+    ],
+    [
+     "version_contrato_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Modelo de contrato (grupo Contrato) vigente al generarlo; nulo: el modelo inicial (D-56). → versiones_parametros."
+    ]
+   ],
+   "extra": [
+    "CK_contratos_prestamo_constancia: (documento_legajo_id IS NULL AND fecha_recepcion IS NULL AND fecha_registro IS NULL AND usuario_id IS NULL) OR (documento_legajo_id IS NOT NULL AND fecha_recepcion IS NOT NULL AND fecha_registro IS NOT NULL AND usuario_id IS NOT NULL)"
+   ]
+  },
+  {
+   "name": "liquidaciones",
+   "ss": "SS-04",
+   "clase": "Liquidacion",
+   "desc": "Registro del desembolso. Una sola liquidación por solicitud (RNF-06, RN-25).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "solicitud_id",
+     "INT",
+     "No",
+     "FK, UQ",
+     "→ solicitudes_credito."
+    ],
+    [
+     "credito_id",
+     "INT",
+     "No",
+     "FK, UQ",
+     "Crédito generado, registrado en la misma transacción (RN-26). → creditos."
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "capital",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "gasto_otorgamiento",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "iva_gastos",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "importe_neto",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Capital menos gasto de otorgamiento y su IVA (RN-25)."
+    ],
+    [
+     "medio_desembolso",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de MedioDesembolso (4.1.1)."
+    ],
+    [
+     "cuenta_destino",
+     "CHAR(22)",
+     "Sí",
+     "",
+     "CBU o CVU de titularidad verificada."
+    ],
+    [
+     "comprobante",
+     "VARCHAR(100)",
+     "Sí",
+     "",
+     "Comprobante de la transferencia."
+    ],
+    [
+     "movimiento_caja_id",
+     "BIGINT",
+     "Sí",
+     "FK, UQ",
+     "Egreso de la jornada en el desembolso en efectivo. → movimientos_caja."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "→ usuarios_internos."
+    ]
+   ],
+   "extra": [
+    "CK_liquidaciones_neto: importe_neto = capital - gasto_otorgamiento - iva_gastos AND importe_neto > 0",
+    "CK_liquidaciones_medio: (medio_desembolso = 'Transferencia' AND cuenta_destino IS NOT NULL AND movimiento_caja_id IS NULL) OR (medio_desembolso = 'Efectivo' AND movimiento_caja_id IS NOT NULL AND cuenta_destino IS NULL)",
+    "CK_liquidaciones_transferencia: medio_desembolso = 'Transferencia'"
+   ]
+  },
+  {
+   "name": "cajas",
+   "ss": "SS-05",
+   "clase": "Caja",
+   "desc": "Unidades operativas de cobro (CU-80, CU-81).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "codigo",
+     "VARCHAR(10)",
+     "No",
+     "UQ",
+     ""
+    ],
+    [
+     "denominacion",
+     "NVARCHAR(60)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "ubicacion",
+     "NVARCHAR(100)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "observaciones",
+     "NVARCHAR(300)",
+     "Sí",
+     "",
+     "Observaciones del alta (CU-80)."
+    ],
+    [
+     "estado",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de EstadoCaja (4.1.1)."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "asignaciones_caja",
+   "ss": "SS-05",
+   "clase": "AsignacionCaja",
+   "desc": "Asignación de una caja a un cajero, vigente desde su inicio hasta su fin inclusive (RN-28). Finalizarla fija el fin en el día anterior; una asignación finalizada antes de comenzar queda con un período vacío (fin = inicio − 1, D-21).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "caja_id",
+     "INT",
+     "No",
+     "FK",
+     "→ cajas."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "Cajero asignado. → usuarios_internos."
+    ],
+    [
+     "desde",
+     "DATE",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "hasta",
+     "DATE",
+     "Sí",
+     "",
+     ""
+    ]
+   ],
+   "extra": [
+    "UQ_asignaciones_caja_vigente: única (caja_id) cuando hasta IS NULL",
+    "UQ_asignaciones_caja_clave: única (id, caja_id, usuario_id)",
+    "CK_asignaciones_caja_periodo: hasta IS NULL OR hasta >= DATEADD(day, -1, desde)"
+   ]
+  },
+  {
+   "name": "jornadas_caja",
+   "ss": "SS-05",
+   "clase": "JornadaCaja",
+   "desc": "Operaciones entre la apertura y el cierre de una caja. caja_id y usuario_id se repiten desde la asignación para impedir, con índices únicos, dos jornadas abiertas por caja o por cajero (RN-28).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "asignacion_caja_id",
+     "INT",
+     "No",
+     "FK",
+     "Asignación vigente al abrir."
+    ],
+    [
+     "caja_id",
+     "INT",
+     "No",
+     "FK",
+     "Copia controlada de la asignación."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "Copia controlada de la asignación."
+    ],
+    [
+     "apertura",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cierre",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "fondo_inicial",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Siempre 0 desde D-30; conserva el fondo de las jornadas anteriores."
+    ],
+    [
+     "efectivo_esperado",
+     "DECIMAL(19,2)",
+     "Sí",
+     "",
+     "Arqueo de las jornadas anteriores a D-30."
+    ],
+    [
+     "efectivo_declarado",
+     "DECIMAL(19,2)",
+     "Sí",
+     "",
+     "Arqueo de las jornadas anteriores a D-30."
+    ],
+    [
+     "diferencia",
+     "DECIMAL(19,2)",
+     "Sí",
+     "",
+     "Arqueo de las jornadas anteriores a D-30; la conciliación por medio está en conciliaciones_jornada."
+    ],
+    [
+     "explicacion",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoJornada (4.1.1)."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ]
+   ],
+   "extra": [
+    "UQ_jornadas_caja_abierta: única (caja_id) cuando estado = 'Abierta'",
+    "UQ_jornadas_cajero_abierta: única (usuario_id) cuando estado = 'Abierta'",
+    "FK_jornadas_caja_asignacion: (asignacion_caja_id, caja_id, usuario_id) → asignaciones_caja (id, caja_id, usuario_id)",
+    "CK_jornadas_caja_cierre: (estado = 'Abierta' AND cierre IS NULL) OR (estado = 'Cerrada' AND cierre IS NOT NULL)",
+    "CK_jornadas_caja_diferencia: diferencia IS NULL OR diferencia = 0 OR explicacion IS NOT NULL",
+    "CK_jornadas_caja_fondo: fondo_inicial >= 0",
+    "CK_jornadas_caja_sin_efectivo: fondo_inicial = 0 AND efectivo_declarado IS NULL"
+   ]
+  },
+  {
+   "name": "conciliaciones_jornada",
+   "ss": "SS-05",
+   "clase": "ConciliacionMedio",
+   "desc": "Conciliación del cierre de una jornada para cada medio de pago: total de cobros registrados, total acreditado en las cuentas de la entidad según el extracto o el resumen del procesador, y la diferencia con su explicación (RN-32, D-30).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "jornada_caja_id",
+     "INT",
+     "No",
+     "FK",
+     "→ jornadas_caja."
+    ],
+    [
+     "medio",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Medio de pago conciliado; no incluye el efectivo (RN-77)."
+    ],
+    [
+     "total_registrado",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Suma de lo aplicado con el medio en los cobros confirmados de la jornada."
+    ],
+    [
+     "total_acreditado",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Total que informa el Cajero según el extracto o el resumen del procesador."
+    ],
+    [
+     "diferencia",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Acreditado menos registrado."
+    ],
+    [
+     "explicacion",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     ""
+    ]
+   ],
+   "extra": [
+    "UQ_conciliaciones_jornada_medio: única (jornada_caja_id, medio)",
+    "CK_conciliaciones_jornada_medio: medio IN ('TarjetaDebito', 'TarjetaCredito', 'Transferencia', 'PagoElectronico')",
+    "CK_conciliaciones_jornada_totales: total_registrado >= 0 AND total_acreditado >= 0 AND diferencia = total_acreditado - total_registrado",
+    "CK_conciliaciones_jornada_explicacion: diferencia = 0 OR explicacion IS NOT NULL"
+   ]
+  },
+  {
+   "name": "cobros",
+   "ss": "SS-05",
+   "clase": "Cobro",
+   "desc": "Pagos confirmados de una o más cuotas, en ventanilla o electrónicos (RN-29, RN-30).",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "numero",
+     "BIGINT",
+     "No",
+     "UQ",
+     ""
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "→ clientes."
+    ],
+    [
+     "jornada_caja_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Jornada del cobro en ventanilla. → jornadas_caja."
+    ],
+    [
+     "transaccion_pasarela_id",
+     "BIGINT",
+     "Sí",
+     "FK",
+     "Transacción que lo confirmó (canal electrónico). → transacciones_pasarela."
+    ],
+    [
+     "fecha_hora",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante de registro."
+    ],
+    [
+     "fecha_efectiva_pago",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante efectivo del pago, base de los días de atraso (RN-55)."
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "tipo",
+     "VARCHAR(25)",
+     "No",
+     "",
+     "Valor de TipoCobro (4.1.1)."
+    ],
+    [
+     "canal",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de CanalCobro (4.1.1)."
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoCobro (4.1.1)."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Cajero; nulo en cobros electrónicos. → usuarios_internos."
+    ],
+    [
+     "cambio",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Vuelto en efectivo de los cobros anteriores a D-30; siempre 0 desde entonces."
+    ]
+   ],
+   "extra": [
+    "UQ_cobros_transaccion: única (transaccion_pasarela_id) cuando transaccion_pasarela_id IS NOT NULL",
+    "CK_cobros_canal_datos: (canal = 'Ventanilla' AND jornada_caja_id IS NOT NULL AND usuario_id IS NOT NULL) OR (canal = 'Electronico' AND transaccion_pasarela_id IS NOT NULL AND cambio = 0)",
+    "CK_cobros_importe: importe > 0",
+    "CK_cobros_cambio: cambio >= 0",
+    "CK_cobros_sin_cambio: cambio = 0"
+   ]
+  },
+  {
+   "name": "cobros_medios",
+   "ss": "SS-05",
+   "clase": "MedioCobro",
+   "desc": "Medios con los que se pagó un cobro y el importe aplicado con cada uno. Cada medio lleva su número de operación (RN-29, RN-77, D-11); las filas en efectivo y el cambio corresponden a cobros anteriores a D-30. El cobro electrónico tiene una sola fila PagoElectronico.",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "cobro_id",
+     "BIGINT",
+     "No",
+     "FK",
+     "→ cobros."
+    ],
+    [
+     "medio",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de MedioPago (4.1.1)."
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Importe aplicado al cobro con este medio."
+    ],
+    [
+     "importe_recibido",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Importe entregado; en efectivo puede superar al aplicado."
+    ],
+    [
+     "numero_operacion",
+     "VARCHAR(60)",
+     "Sí",
+     "",
+     "Obligatorio para los medios distintos del efectivo y del pago electrónico."
+    ]
+   ],
+   "extra": [
+    "UQ_cobros_medios_efectivo: única (cobro_id) cuando medio = 'Efectivo'",
+    "UQ_cobros_medios_operacion: única (cobro_id, medio, numero_operacion) cuando numero_operacion IS NOT NULL",
+    "CK_cobros_medios_importe: importe > 0 AND importe_recibido >= importe",
+    "CK_cobros_medios_cambio: medio = 'Efectivo' OR importe_recibido = importe",
+    "CK_cobros_medios_operacion: medio IN ('Efectivo', 'PagoElectronico') OR numero_operacion IS NOT NULL",
+    "CK_cobros_medios_sin_efectivo: medio <> 'Efectivo'"
+   ]
+  },
+  {
+   "name": "movimientos_caja",
+   "ss": "SS-05",
+   "clase": "MovimientoCaja",
+   "desc": "Ingresos y egresos de una jornada (RN-28, RN-32).",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "jornada_caja_id",
+     "INT",
+     "No",
+     "FK",
+     "→ jornadas_caja."
+    ],
+    [
+     "fecha_hora",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "tipo",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de TipoMovimientoCaja (4.1.1)."
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "medio",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de MedioPago (4.1.1)."
+    ],
+    [
+     "concepto",
+     "NVARCHAR(200)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "cobro_id",
+     "BIGINT",
+     "Sí",
+     "FK",
+     "Cobro que originó el ingreso. → cobros."
+    ],
+    [
+     "cobro_medio_id",
+     "BIGINT",
+     "Sí",
+     "FK, UQ",
+     "Medio del cobro que originó el ingreso: cada medio genera su movimiento (D-11). → cobros_medios."
+    ]
+   ],
+   "extra": [
+    "CK_movimientos_caja_importe: importe > 0",
+    "CK_movimientos_caja_cobro: (tipo = 'Cobro' AND cobro_id IS NOT NULL AND cobro_medio_id IS NOT NULL) OR (tipo <> 'Cobro' AND cobro_id IS NULL AND cobro_medio_id IS NULL)",
+    "CK_movimientos_caja_desembolso: tipo <> 'Desembolso' OR medio = 'Efectivo'",
+    "CK_movimientos_caja_solo_cobros: tipo = 'Cobro'"
+   ]
+  },
+  {
+   "name": "imputaciones",
+   "ss": "SS-05",
+   "clase": "Imputacion",
+   "desc": "Distribución del importe de un cobro o de una aplicación de saldo entre cuotas y conceptos, según la prelación de RN-29.",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "cobro_id",
+     "BIGINT",
+     "Sí",
+     "FK",
+     "→ cobros."
+    ],
+    [
+     "aplicacion_saldo_id",
+     "INT",
+     "Sí",
+     "FK",
+     "→ aplicaciones_saldo."
+    ],
+    [
+     "cuota_id",
+     "BIGINT",
+     "No",
+     "FK",
+     "→ cuotas."
+    ],
+    [
+     "concepto",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Valor de ConceptoDeuda (4.1.1)."
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "parcial",
+     "BIT",
+     "No",
+     "",
+     "La imputación no canceló el concepto de la cuota: cobro ordinario parcial (D-12) o imputaciones de RN-56 y RN-57."
+    ]
+   ],
+   "extra": [
+    "CK_imputaciones_origen: (cobro_id IS NOT NULL AND aplicacion_saldo_id IS NULL) OR (cobro_id IS NULL AND aplicacion_saldo_id IS NOT NULL)",
+    "CK_imputaciones_importe: importe > 0"
+   ]
+  },
+  {
+   "name": "comprobantes_pago",
+   "ss": "SS-05",
+   "clase": "ComprobantePago",
+   "desc": "Constancia de un cobro confirmado; su reemisión no genera un nuevo cobro (RN-31).",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "cobro_id",
+     "BIGINT",
+     "No",
+     "FK, UQ",
+     "→ cobros."
+    ],
+    [
+     "numero",
+     "BIGINT",
+     "No",
+     "UQ",
+     ""
+    ],
+    [
+     "fecha_emision",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cantidad_reemisiones",
+     "INT",
+     "No",
+     "",
+     ""
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "anulaciones_cobro",
+   "ss": "SS-05",
+   "clase": "AnulacionCobro",
+   "desc": "Anulación gerencial de un cobro; conserva el original (RN-33).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "cobro_id",
+     "BIGINT",
+     "No",
+     "FK, UQ",
+     "→ cobros."
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "motivo",
+     "NVARCHAR(500)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "Gerente que anuló. → usuarios_internos."
+    ],
+    [
+     "saldo_a_favor_id",
+     "INT",
+     "Sí",
+     "FK, UQ",
+     "Saldo a favor generado por el importe recibido (RN-33). → saldos_a_favor."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "ordenes_pago_electronico",
+   "ss": "SS-05",
+   "clase": "OrdenPagoElectronico",
+   "desc": "Solicitudes de pago de importe fijo enviadas a la pasarela (RN-54).",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "numero",
+     "BIGINT",
+     "No",
+     "UQ",
+     ""
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "→ clientes."
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "emision",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "vence",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "00:00 local del día siguiente a la emisión, límite exclusivo (3.5.1)."
+    ],
+    [
+     "referencia_externa",
+     "VARCHAR(100)",
+     "Sí",
+     "",
+     "Identificador de la orden en la pasarela."
+    ],
+    [
+     "medio_presentado",
+     "VARCHAR(30)",
+     "Sí",
+     "",
+     "Portal o Ventanilla."
+    ],
+    [
+     "url_pago",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     "Enlace o código QR de pago que devolvió la pasarela (CU-34 A7)."
+    ],
+    [
+     "estado",
+     "VARCHAR(25)",
+     "No",
+     "",
+     "Valor de EstadoOrden (4.1.1)."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ]
+   ],
+   "extra": [
+    "UQ_ordenes_referencia: única (referencia_externa) cuando referencia_externa IS NOT NULL",
+    "CK_ordenes_importe: importe > 0 AND vence > emision"
+   ]
+  },
+  {
+   "name": "ordenes_pago_cuotas",
+   "ss": "SS-05",
+   "clase": "(asociación Orden–Cuota)",
+   "desc": "Cuotas incluidas en una orden y su importe al emitirla.",
+   "cols": [
+    [
+     "orden_pago_id",
+     "BIGINT",
+     "No",
+     "PK, FK",
+     "→ ordenes_pago_electronico."
+    ],
+    [
+     "cuota_id",
+     "BIGINT",
+     "No",
+     "PK, FK",
+     "→ cuotas."
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Total actualizado de la cuota al emitir la orden."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "notificaciones_pasarela",
+   "ss": "SS-05",
+   "clase": "(técnica)",
+   "desc": "Bandeja de entrada de notificaciones de la pasarela: se registran y se responde el acuse; CU-90 las procesa en segundo plano (RNF-08).",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "recibida_en",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "id_evento",
+     "VARCHAR(100)",
+     "Sí",
+     "",
+     "Identificador de la notificación informado por la pasarela."
+    ],
+    [
+     "firma_valida",
+     "BIT",
+     "No",
+     "",
+     "Resultado de la validación de la firma o secreto compartido."
+    ],
+    [
+     "cuerpo",
+     "NVARCHAR(MAX)",
+     "No",
+     "",
+     "Contenido recibido, sin datos de tarjetas."
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoNotificacion (4.1.1)."
+    ],
+    [
+     "intentos",
+     "TINYINT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "procesada_en",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "error",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     ""
+    ]
+   ],
+   "extra": [
+    "UQ_notificaciones_evento: única (id_evento) cuando id_evento IS NOT NULL"
+   ]
+  },
+  {
+   "name": "transacciones_pasarela",
+   "ss": "SS-05",
+   "clase": "TransaccionPasarela",
+   "desc": "Transacciones informadas por la pasarela; el identificador externo es único para impedir registros duplicados (RN-30, RNF-06).",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "orden_pago_id",
+     "BIGINT",
+     "No",
+     "FK",
+     "→ ordenes_pago_electronico."
+    ],
+    [
+     "id_externo",
+     "VARCHAR(100)",
+     "No",
+     "UQ",
+     ""
+    ],
+    [
+     "estado",
+     "VARCHAR(30)",
+     "No",
+     "",
+     "Estado informado por la pasarela, conservado sin traducir."
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "moneda",
+     "CHAR(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "fecha_efectiva",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante verificado de realización (RN-55)."
+    ],
+    [
+     "fecha_recepcion",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "incidencias_conciliacion",
+   "ss": "SS-05",
+   "clase": "IncidenciaConciliacion",
+   "desc": "Diferencias entre una transacción y su orden que requieren conciliación (RN-54, RN-56).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "transaccion_pasarela_id",
+     "BIGINT",
+     "No",
+     "FK",
+     "→ transacciones_pasarela."
+    ],
+    [
+     "tipo",
+     "VARCHAR(25)",
+     "No",
+     "",
+     "Valor de TipoIncidencia (4.1.1)."
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoIncidencia (4.1.1)."
+    ],
+    [
+     "resolucion",
+     "NVARCHAR(1000)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "FK",
+     "→ usuarios_internos."
+    ]
+   ],
+   "extra": [
+    "UQ_incidencias_tipo: única (transaccion_pasarela_id, tipo)",
+    "CK_incidencias_resolucion: estado = 'Pendiente' OR resolucion IS NOT NULL"
+   ]
+  },
+  {
+   "name": "saldos_a_favor",
+   "ss": "SS-05",
+   "clase": "SaldoAFavor",
+   "desc": "Importes recibidos aún no aplicados; separados de la deuda y de los fondos libres (RN-57).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "→ clientes."
+    ],
+    [
+     "transaccion_origen_id",
+     "BIGINT",
+     "Sí",
+     "FK, UQ",
+     "Transacción de la que proviene el excedente. → transacciones_pasarela."
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "importe_original",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "importe_disponible",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "importe_reservado",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Reservado por autorizaciones de devolución (RN-73)."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ]
+   ],
+   "extra": [
+    "CK_saldos_importes: importe_original > 0 AND importe_disponible >= 0 AND importe_reservado >= 0 AND importe_disponible + importe_reservado <= importe_original"
+   ]
+  },
+  {
+   "name": "aplicaciones_saldo",
+   "ss": "SS-05",
+   "clase": "AplicacionSaldo",
+   "desc": "Uso de un saldo a favor para cancelar obligaciones del mismo cliente (RN-57, CU-76).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "saldo_a_favor_id",
+     "INT",
+     "No",
+     "FK",
+     "→ saldos_a_favor."
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "constancia_conformidad",
+     "NVARCHAR(300)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "Cajero. → usuarios_internos."
+    ]
+   ],
+   "extra": [
+    "CK_aplicaciones_importe: importe > 0"
+   ]
+  },
+  {
+   "name": "autorizaciones_devolucion",
+   "ss": "SS-05",
+   "clase": "AutorizacionDevolucion",
+   "desc": "Autorizaciones gerenciales para devolver un saldo a favor; reservan el importe (RN-73).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "saldo_a_favor_id",
+     "INT",
+     "No",
+     "FK",
+     "→ saldos_a_favor."
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "motivo",
+     "NVARCHAR(500)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "destino",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de DestinoDevolucion (4.1.1)."
+    ],
+    [
+     "cbu_cvu",
+     "CHAR(22)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "cuit_titular",
+     "CHAR(11)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "vence",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Autorización + 72 horas corridas."
+    ],
+    [
+     "estado",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Valor de EstadoDevolucion (4.1.1)."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "Gerente que autorizó. → usuarios_internos."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ],
+    [
+     "fecha_solicitud",
+     "DATE",
+     "No",
+     "",
+     "Fecha de la constancia de la solicitud del cliente."
+    ],
+    [
+     "medio_solicitud",
+     "NVARCHAR(100)",
+     "No",
+     "",
+     "Medio por el que el cliente solicitó la devolución."
+    ],
+    [
+     "entidad_bancaria",
+     "NVARCHAR(100)",
+     "Sí",
+     "",
+     "Entidad de la cuenta destino de la transferencia."
+    ],
+    [
+     "evidencia_titularidad",
+     "NVARCHAR(300)",
+     "Sí",
+     "",
+     "Constancia de la verificación de titularidad de la cuenta (RN-73, RN-77)."
+    ],
+    [
+     "motivo_anulacion",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "fecha_anulacion",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "usuario_anulacion_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Gerente que anuló la autorización (CU-77 A5). → usuarios_internos."
+    ]
+   ],
+   "extra": [
+    "CK_autorizaciones_devolucion_cuenta: destino = 'MedioOriginal' OR (cbu_cvu IS NOT NULL AND cuit_titular IS NOT NULL)",
+    "CK_autorizaciones_devolucion_importe: importe > 0",
+    "CK_autorizaciones_devolucion_titularidad: destino = 'MedioOriginal' OR (entidad_bancaria IS NOT NULL AND evidencia_titularidad IS NOT NULL)",
+    "CK_autorizaciones_devolucion_anulacion: estado <> 'Anulada' OR (motivo_anulacion IS NOT NULL AND fecha_anulacion IS NOT NULL AND usuario_anulacion_id IS NOT NULL)"
+   ]
+  },
+  {
+   "name": "ejecuciones_devolucion",
+   "ss": "SS-05",
+   "clase": "EjecucionDevolucion",
+   "desc": "Ejecución de una devolución por la pasarela o por transferencia (CU-78).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "autorizacion_devolucion_id",
+     "INT",
+     "No",
+     "FK, UQ",
+     "→ autorizaciones_devolucion."
+    ],
+    [
+     "inicio",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "identificador_operacion",
+     "VARCHAR(100)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "resultado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de ResultadoEjecucion (4.1.1)."
+    ],
+    [
+     "fecha_confirmacion",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "comprobante",
+     "VARCHAR(100)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "Cajero que ejecutó. → usuarios_internos."
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Importe devuelto; igual al autorizado."
+    ],
+    [
+     "cbu_destino",
+     "CHAR(22)",
+     "Sí",
+     "",
+     "Cuenta a la que se transfirió (CU-78 A1)."
+    ],
+    [
+     "fecha_transferencia",
+     "DATE",
+     "Sí",
+     "",
+     "Fecha del comprobante de la transferencia."
+    ],
+    [
+     "detalle",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     "Respuesta de la pasarela o motivo del fallo."
+    ]
+   ],
+   "extra": [
+    "UQ_ejecuciones_devolucion_operacion: única (identificador_operacion) cuando identificador_operacion IS NOT NULL"
+   ]
+  },
+  {
+   "name": "movimientos_fondos",
+   "ss": "SS-05",
+   "clase": "MovimientoFondos",
+   "desc": "Ingresos y egresos de fondos no originados en operaciones de crédito (CU-85).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "tipo",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de TipoMovimientoFondos (4.1.1)."
+    ],
+    [
+     "caracter",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de CaracterMovimiento (4.1.1)."
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "fecha",
+     "DATE",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "concepto",
+     "NVARCHAR(200)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "referencia",
+     "NVARCHAR(100)",
+     "Sí",
+     "",
+     "Comprobante o referencia externa del movimiento (migración 31, H-17)."
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoMovimientoFondos (4.1.1)."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "→ usuarios_internos."
+    ],
+    [
+     "movimiento_corregido_id",
+     "INT",
+     "Sí",
+     "FK, UQ",
+     "Movimiento que este corrige con el importe inverso (RN-44, CU-85 A2); cada movimiento se corrige una sola vez. → movimientos_fondos."
+    ],
+    [
+     "motivo",
+     "NVARCHAR(300)",
+     "Sí",
+     "",
+     "Motivo de la corrección o de la anulación de un movimiento programado (CU-85 A2, A3)."
+    ]
+   ],
+   "extra": [
+    "CK_movimientos_fondos_importe: importe > 0",
+    "CK_movimientos_fondos_motivo: (movimiento_corregido_id IS NULL AND estado <> 'Anulado') OR motivo IS NOT NULL"
+   ]
+  },
+  {
+   "name": "afectaciones_fondos",
+   "ss": "SS-05",
+   "clase": "AfectacionFondos",
+   "desc": "Compromisos temporales y reservas de fondos. El compromiso se convierte en reserva en la misma fila, sin un segundo descuento (RN-41).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "tipo",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de TipoAfectacion (4.1.1)."
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoAfectacion (4.1.1)."
+    ],
+    [
+     "referencia_tipo",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Solicitud u Oferta: referencia genérica, porque SS-05 no depende de SS-04 ni de SS-08 (3.7)."
+    ],
+    [
+     "referencia_id",
+     "INT",
+     "No",
+     "",
+     "Identificador de la solicitud u oferta afectada."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ]
+   ],
+   "extra": [
+    "UQ_afectaciones_vigente: única (referencia_tipo, referencia_id) cuando estado = 'Vigente'",
+    "CK_afectaciones_referencia: referencia_tipo IN ('Solicitud', 'Oferta')",
+    "CK_afectaciones_importe: importe > 0"
+   ]
+  },
+  {
+   "name": "proyecciones_fondos",
+   "ss": "SS-05",
+   "clase": "ProyeccionFondos",
+   "desc": "Estimaciones de disponibilidad para un período futuro; conservan fecha y supuestos (RN-39, CU-92).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "periodo_dias",
+     "SMALLINT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "disponible_actual",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "ingresos_esperados",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "egresos_comprometidos",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "reserva_minima",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "disponible_proyectado",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "version_parametros_id",
+     "INT",
+     "No",
+     "FK",
+     "Parámetros de campaña utilizados (factor de cobrabilidad, reserva mínima). → versiones_parametros."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "creditos",
+   "ss": "SS-06",
+   "clase": "Credito",
+   "desc": "Créditos activos, originados en una liquidación o en una refinanciación aplicada.",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "numero",
+     "INT",
+     "No",
+     "UQ",
+     ""
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "→ clientes."
+    ],
+    [
+     "version_condiciones_id",
+     "INT",
+     "No",
+     "FK",
+     "Condiciones conservadas (RN-15). → versiones_condiciones."
+    ],
+    [
+     "propuesta_origen_id",
+     "INT",
+     "Sí",
+     "FK, UQ",
+     "Propuesta aplicada que generó el plan. → propuestas_refinanciacion."
+    ],
+    [
+     "version_morosidad_id",
+     "INT",
+     "No",
+     "FK",
+     "Régimen de tolerancia y punitorios asignado al liquidar (RN-35). → versiones_parametros."
+    ],
+    [
+     "origen",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de OrigenCredito (4.1.1)."
+    ],
+    [
+     "capital",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "tna",
+     "DECIMAL(18,12)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cantidad_cuotas",
+     "SMALLINT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "fecha_liquidacion",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "tolerancia_dias",
+     "TINYINT",
+     "No",
+     "",
+     "Tolerancia asignada (RN-35, RN-53)."
+    ],
+    [
+     "estado",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de EstadoCredito (4.1.1)."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ]
+   ],
+   "extra": [
+    "CK_creditos_origen_propuesta: (origen = 'Liquidacion' AND propuesta_origen_id IS NULL) OR (origen = 'Refinanciacion' AND propuesta_origen_id IS NOT NULL)",
+    "CK_creditos_valores: capital > 0 AND tna >= 0 AND cantidad_cuotas > 0"
+   ]
+  },
+  {
+   "name": "revocaciones",
+   "ss": "SS-06",
+   "clase": "Revocacion",
+   "desc": "Ejercicio del derecho de revocación de un crédito dentro de los 10 días hábiles: comunicación, importe a restituir (neto desembolsado más el interés compensatorio devengado y su IVA, menos lo pagado) y confirmación de la restitución (RN-79, D-31).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "credito_id",
+     "INT",
+     "No",
+     "FK, UQ",
+     "→ creditos."
+    ],
+    [
+     "fecha_comunicacion",
+     "DATE",
+     "No",
+     "",
+     "Día en que el cliente comunicó la revocación."
+    ],
+    [
+     "medio_comunicacion",
+     "NVARCHAR(60)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "fecha_limite",
+     "DATE",
+     "No",
+     "",
+     "Último día hábil del plazo, desde la recepción del contrato o el desembolso, lo último."
+    ],
+    [
+     "capital",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Importe neto desembolsado al cliente."
+    ],
+    [
+     "dias_transcurridos",
+     "INT",
+     "No",
+     "",
+     "Días corridos desde el desembolso hasta la comunicación."
+    ],
+    [
+     "interes_devengado",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "iva_interes",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "pagado_previo",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Cobros confirmados del crédito antes de la revocación."
+    ],
+    [
+     "importe_restituir",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "saldo_a_favor",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Exceso de lo pagado sobre lo que correspondía restituir."
+    ],
+    [
+     "estado",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Valor de EstadoRevocacion (4.1.1)."
+    ],
+    [
+     "fecha_registro",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "→ usuarios_internos."
+    ],
+    [
+     "cobro_id",
+     "BIGINT",
+     "Sí",
+     "FK",
+     "Cobro de tipo Revocacion con la transferencia de restitución. → cobros."
+    ],
+    [
+     "fecha_confirmacion",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "usuario_confirmacion_id",
+     "INT",
+     "Sí",
+     "FK",
+     "→ usuarios_internos."
+    ]
+   ],
+   "extra": [
+    "CK_revocaciones_plazo: fecha_comunicacion <= fecha_limite",
+    "CK_revocaciones_importes: capital > 0 AND dias_transcurridos >= 0 AND interes_devengado >= 0 AND iva_interes >= 0 AND pagado_previo >= 0 AND importe_restituir >= 0 AND saldo_a_favor >= 0",
+    "CK_revocaciones_confirmacion: (estado = 'PendienteRestitucion' AND fecha_confirmacion IS NULL AND cobro_id IS NULL) OR (estado = 'Confirmada' AND fecha_confirmacion IS NOT NULL AND usuario_confirmacion_id IS NOT NULL AND (cobro_id IS NOT NULL OR importe_restituir = 0))"
+   ]
+  },
+  {
+   "name": "cuotas",
+   "ss": "SS-06",
+   "clase": "Cuota",
+   "desc": "Obligaciones del plan con sus conceptos discriminados (RN-50 a RN-52). Los saldos pendientes por concepto se actualizan en la misma transacción que las imputaciones y los punitorios.",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "credito_id",
+     "INT",
+     "No",
+     "FK",
+     "→ creditos."
+    ],
+    [
+     "numero",
+     "SMALLINT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "vencimiento",
+     "DATE",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "capital",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "interes",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "gastos",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "iva",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "concepto_no_capitalizable",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Parte del concepto no capitalizable de una refinanciación (RN-70)."
+    ],
+    [
+     "capital_pendiente",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "interes_pendiente",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "gastos_pendiente",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "iva_pendiente",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "no_capitalizable_pendiente",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "punitorio_pendiente",
+     "DECIMAL(19,4)",
+     "No",
+     "",
+     "Punitorios devengados y no cancelados ni condonados; se redondea a dos decimales al exigirse."
+    ],
+    [
+     "iva_punitorio_pendiente",
+     "DECIMAL(19,4)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoCuota (4.1.1)."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ]
+   ],
+   "extra": [
+    "UQ_cuotas_numero: única (credito_id, numero)",
+    "CK_cuotas_no_negativos: capital >= 0 AND interes >= 0 AND gastos >= 0 AND iva >= 0 AND concepto_no_capitalizable >= 0",
+    "CK_cuotas_pendientes: capital_pendiente BETWEEN 0 AND capital AND interes_pendiente BETWEEN 0 AND interes AND gastos_pendiente BETWEEN 0 AND gastos AND iva_pendiente BETWEEN 0 AND iva AND no_capitalizable_pendiente BETWEEN 0 AND concepto_no_capitalizable AND punitorio_pendiente >= 0 AND iva_punitorio_pendiente >= 0"
+   ]
+  },
+  {
+   "name": "tramos_punitorios",
+   "ss": "SS-06",
+   "clase": "TramoPunitorio",
+   "desc": "Interés punitorio de un día sobre el capital vencido de una cuota. La clave única (cuota, fecha) hace idempotente el proceso diario (RN-34, RN-35, RNF-10).",
+   "cols": [
+    [
+     "id",
+     "BIGINT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "cuota_id",
+     "BIGINT",
+     "No",
+     "FK",
+     "→ cuotas."
+    ],
+    [
+     "fecha",
+     "DATE",
+     "No",
+     "",
+     "Día de atraso al que corresponde."
+    ],
+    [
+     "tasa_diaria",
+     "DECIMAL(18,12)",
+     "No",
+     "",
+     "Menor entre la tasa configurada y el tope (RN-34)."
+    ],
+    [
+     "capital_base",
+     "DECIMAL(19,4)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "importe",
+     "DECIMAL(19,4)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "iva",
+     "DECIMAL(19,4)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "exigible",
+     "BIT",
+     "No",
+     "",
+     "Pasa a 1 cuando el atraso supera la tolerancia (RN-53)."
+    ],
+    [
+     "version_parametros_id",
+     "INT",
+     "No",
+     "FK",
+     "→ versiones_parametros."
+    ]
+   ],
+   "extra": [
+    "UQ_tramos_punitorios_dia: única (cuota_id, fecha)",
+    "CK_tramos_importes: capital_base > 0 AND importe >= 0 AND iva >= 0 AND tasa_diaria >= 0"
+   ]
+  },
+  {
+   "name": "cancelaciones_anticipadas",
+   "ss": "SS-06",
+   "clase": "CancelacionAnticipada",
+   "desc": "Cancelación anticipada total de un crédito: componentes del importe cobrado y reducción de los intereses y gastos no devengados, para el comprobante (RN-67, CU-97, D-38).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "credito_id",
+     "INT",
+     "No",
+     "FK, UQ",
+     "→ creditos."
+    ],
+    [
+     "cobro_id",
+     "BIGINT",
+     "No",
+     "FK, UQ",
+     "→ cobros."
+    ],
+    [
+     "fecha_pago",
+     "DATE",
+     "No",
+     "",
+     "Día local de la cancelación."
+    ],
+    [
+     "vencidas",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Total actualizado de las cuotas vencidas, con punitorios exigibles."
+    ],
+    [
+     "capital_no_vencido",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "no_capitalizable_no_vencido",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Concepto no capitalizable de las cuotas no vencidas (créditos refinanciados)."
+    ],
+    [
+     "interes_en_curso",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Interés proporcional de la cuota en curso."
+    ],
+    [
+     "iva_interes_en_curso",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "dias_en_curso",
+     "SMALLINT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cuota_en_curso",
+     "SMALLINT",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "interes_no_devengado",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Interés de las cuotas no vencidas que no se cobra."
+    ],
+    [
+     "gastos_no_devengados",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "iva_no_devengado",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "total",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ]
+   ],
+   "extra": [
+    "CK_cancelaciones_importes: total > 0 AND vencidas >= 0 AND capital_no_vencido >= 0 AND no_capitalizable_no_vencido >= 0 AND interes_en_curso >= 0 AND iva_interes_en_curso >= 0 AND dias_en_curso >= 0 AND interes_no_devengado >= 0 AND gastos_no_devengados >= 0 AND iva_no_devengado >= 0"
+   ]
+  },
+  {
+   "name": "condonaciones",
+   "ss": "SS-06",
+   "clase": "Condonacion",
+   "desc": "Reducciones autorizadas de punitorios pendientes (RN-38).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "importe",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "fundamento",
+     "NVARCHAR(1000)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "Gerente que condonó. → usuarios_internos."
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "Cliente titular de las cuotas alcanzadas (D-36). → clientes."
+    ]
+   ],
+   "extra": [
+    "CK_condonaciones_importe: importe > 0"
+   ]
+  },
+  {
+   "name": "condonaciones_cuotas",
+   "ss": "SS-06",
+   "clase": "(asociación Condonación–Cuota)",
+   "desc": "Distribución del importe condonado entre las cuotas alcanzadas.",
+   "cols": [
+    [
+     "condonacion_id",
+     "INT",
+     "No",
+     "PK, FK",
+     "→ condonaciones."
+    ],
+    [
+     "cuota_id",
+     "BIGINT",
+     "No",
+     "PK, FK",
+     "→ cuotas."
+    ],
+    [
+     "importe",
+     "DECIMAL(19,4)",
+     "No",
+     "",
+     "Punitorio condonado de la cuota, sin IVA."
+    ],
+    [
+     "iva",
+     "DECIMAL(19,4)",
+     "No",
+     "",
+     "IVA del punitorio condonado, proporcional a la parte condonada (D-36)."
+    ]
+   ],
+   "extra": [
+    "CK_condonaciones_cuotas_importe: importe > 0",
+    "CK_condonaciones_cuotas_iva: iva >= 0"
+   ]
+  },
+  {
+   "name": "simulaciones_refinanciacion",
+   "ss": "SS-06",
+   "clase": "SimulacionRefinanciacion",
+   "desc": "Cálculos preliminares de un nuevo plan; no modifican la deuda (RN-36).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "→ clientes."
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "deuda_consolidada",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cantidad_cuotas",
+     "SMALLINT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "tasa",
+     "DECIMAL(18,12)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "valor_cuota",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "vence",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "→ usuarios_internos."
+    ],
+    [
+     "fecha_corte",
+     "DATE",
+     "No",
+     "",
+     "Día al que se compuso la deuda (D-36)."
+    ],
+    [
+     "capital",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Capital pendiente de las cuotas comprendidas (RN-70)."
+    ],
+    [
+     "no_capitalizable",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Concepto no capitalizable a la fecha de corte (RN-70)."
+    ],
+    [
+     "version_parametros_id",
+     "INT",
+     "No",
+     "FK",
+     "Límites de refinanciación aplicados (CU-60). → versiones_parametros."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "simulaciones_refinanciacion_cuotas",
+   "ss": "SS-06",
+   "clase": "(asociación Simulación–Cuota)",
+   "desc": "Cuotas comprendidas en una simulación y su composición, para verificar al registrar la propuesta que la deuda no varió (CU-40 A2, D-36).",
+   "cols": [
+    [
+     "simulacion_id",
+     "INT",
+     "No",
+     "PK, FK",
+     "→ simulaciones_refinanciacion."
+    ],
+    [
+     "cuota_id",
+     "BIGINT",
+     "No",
+     "PK, FK",
+     "→ cuotas."
+    ],
+    [
+     "capital_pendiente",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "no_capitalizable",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Intereses vencidos, gastos, IVA, concepto no capitalizable anterior y punitorios exigibles a la fecha de corte."
+    ],
+    [
+     "punitorio",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Punitorios exigibles con su IVA incluidos en no_capitalizable."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "propuestas_refinanciacion",
+   "ss": "SS-06",
+   "clase": "PropuestaRefinanciacion",
+   "desc": "Planes presentados para resolución gerencial y aceptación del cliente. Cada corrección es una nueva versión vinculada con la anterior (RN-36).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "numero",
+     "INT",
+     "No",
+     "",
+     "Número de la propuesta, compartido por sus versiones."
+    ],
+    [
+     "version",
+     "SMALLINT",
+     "No",
+     "",
+     "Versión de la propuesta."
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "→ clientes."
+    ],
+    [
+     "propuesta_anterior_id",
+     "INT",
+     "Sí",
+     "FK, UQ",
+     "→ propuestas_refinanciacion."
+    ],
+    [
+     "simulacion_id",
+     "INT",
+     "Sí",
+     "FK",
+     "→ simulaciones_refinanciacion."
+    ],
+    [
+     "version_parametros_id",
+     "INT",
+     "No",
+     "FK",
+     "Límites de refinanciación aplicados (CU-60). → versiones_parametros."
+    ],
+    [
+     "fecha_registro",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "vence",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Registro + 7 días corridos; la aprobación no lo extiende."
+    ],
+    [
+     "fecha_corte",
+     "DATE",
+     "No",
+     "",
+     "Fecha a la que se fija la deuda (RN-70)."
+    ],
+    [
+     "capital_refinanciado",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "concepto_no_capitalizable",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cantidad_cuotas",
+     "SMALLINT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "tasa",
+     "DECIMAL(18,12)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "estado",
+     "VARCHAR(30)",
+     "No",
+     "",
+     "Valor de EstadoPropuesta (4.1.1)."
+    ],
+    [
+     "motivo_cancelacion",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "Analista que la registró. → usuarios_internos."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ],
+    [
+     "tipo_cancelacion",
+     "VARCHAR(15)",
+     "Sí",
+     "",
+     "Desistimiento del cliente (Analista) o causa administrativa (Gerente), CU-96. Valores de TipoCancelacionPropuesta."
+    ],
+    [
+     "fecha_cancelacion",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "usuario_cancelacion_id",
+     "INT",
+     "Sí",
+     "FK",
+     "→ usuarios_internos."
+    ],
+    [
+     "fecha_desistimiento",
+     "DATE",
+     "Sí",
+     "",
+     "Fecha de la constancia de desistimiento del cliente."
+    ],
+    [
+     "medio_desistimiento",
+     "NVARCHAR(100)",
+     "Sí",
+     "",
+     "Medio por el que el cliente desistió."
+    ]
+   ],
+   "extra": [
+    "UQ_propuestas_numero_version: única (numero, version)",
+    "CK_propuestas_valores: capital_refinanciado > 0 AND concepto_no_capitalizable >= 0 AND cantidad_cuotas > 0 AND tasa >= 0",
+    "CK_propuestas_cancelacion: estado <> 'Cancelada' OR motivo_cancelacion IS NOT NULL",
+    "CK_propuestas_datos_cancelacion: estado <> 'Cancelada' OR (tipo_cancelacion IS NOT NULL AND fecha_cancelacion IS NOT NULL AND usuario_cancelacion_id IS NOT NULL AND (tipo_cancelacion = 'Administrativa' OR (fecha_desistimiento IS NOT NULL AND medio_desistimiento IS NOT NULL)))"
+   ]
+  },
+  {
+   "name": "propuestas_cuotas",
+   "ss": "SS-06",
+   "clase": "(asociación Propuesta–Cuota)",
+   "desc": "Cuotas comprendidas y composición de la deuda a la fecha de corte, para revalidarla antes de resolver y aplicar (RN-36).",
+   "cols": [
+    [
+     "propuesta_id",
+     "INT",
+     "No",
+     "PK, FK",
+     "→ propuestas_refinanciacion."
+    ],
+    [
+     "cuota_id",
+     "BIGINT",
+     "No",
+     "PK, FK",
+     "→ cuotas."
+    ],
+    [
+     "capital_pendiente",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "no_capitalizable",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Intereses vencidos, gastos, IVA y punitorios exigibles a la fecha de corte."
+    ],
+    [
+     "punitorio",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Punitorios exigibles con su IVA incluidos en no_capitalizable; los posteriores se incorporan al aplicar (RN-70, D-36)."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "resoluciones_propuesta",
+   "ss": "SS-06",
+   "clase": "ResolucionPropuesta",
+   "desc": "Decisiones gerenciales sobre una propuesta (CU-41).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "propuesta_id",
+     "INT",
+     "No",
+     "FK",
+     "→ propuestas_refinanciacion."
+    ],
+    [
+     "decision",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de DecisionPropuesta (4.1.1)."
+    ],
+    [
+     "fundamento",
+     "NVARCHAR(1000)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "Gerente. → usuarios_internos."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "aceptaciones_refinanciacion",
+   "ss": "SS-06",
+   "clase": "AceptacionRefinanciacion",
+   "desc": "Constancia de aceptación del cliente que permite aplicar la propuesta (RN-37).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "propuesta_id",
+     "INT",
+     "No",
+     "FK, UQ",
+     "→ propuestas_refinanciacion."
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "medio",
+     "NVARCHAR(100)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "observaciones",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "No",
+     "FK",
+     "Analista o Cajero autorizado. → usuarios_internos."
+    ],
+    [
+     "fecha_constancia",
+     "DATE",
+     "No",
+     "",
+     "Fecha en que el cliente manifestó su aceptación."
+    ],
+    [
+     "punitorios_incorporados",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Punitorios devengados desde la fecha de corte incorporados al concepto no capitalizable (RN-70)."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "regimenes_informativos",
+   "ss": "SS-06",
+   "clase": "RegimenInformativo",
+   "desc": "Archivo mensual del régimen informativo de la Central de Deudores del BCRA con la clasificación de los deudores al cierre del mes (CU-105, RN-84, D-44). Una rectificación agrega una versión y conserva la anterior.",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "periodo",
+     "CHAR(7)",
+     "No",
+     "",
+     "Mes informado (aaaa-mm)."
+    ],
+    [
+     "version",
+     "SMALLINT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "fecha_cierre",
+     "DATE",
+     "No",
+     "",
+     "Último día del mes informado: base de los días de atraso."
+    ],
+    [
+     "fecha_generacion",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cantidad_deudores",
+     "INT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "saldo_total",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "archivo",
+     "VARBINARY(MAX)",
+     "No",
+     "",
+     "Contenido del archivo generado (texto separado por punto y coma)."
+    ],
+    [
+     "hash_archivo",
+     "CHAR(64)",
+     "No",
+     "",
+     "SHA-256 del archivo."
+    ],
+    [
+     "estado",
+     "VARCHAR(15)",
+     "No",
+     "",
+     "Valor de EstadoRegimen (4.1.1)."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Gerente que pidió la generación o la rectificación; nulo si la generó el Temporizador. → usuarios_internos."
+    ],
+    [
+     "proceso",
+     "VARCHAR(60)",
+     "Sí",
+     "",
+     "Proceso programado que lo generó."
+    ],
+    [
+     "motivo",
+     "NVARCHAR(500)",
+     "Sí",
+     "",
+     "Motivo de la rectificación."
+    ]
+   ],
+   "extra": [
+    "UQ_regimenes_periodo_version: única (periodo, version)",
+    "UQ_regimenes_vigente: única (periodo) cuando estado = 'Vigente'",
+    "CK_regimenes_responsable: usuario_id IS NOT NULL OR proceso IS NOT NULL",
+    "CK_regimenes_rectificacion: version = 1 OR motivo IS NOT NULL",
+    "CK_regimenes_totales: cantidad_deudores >= 0 AND saldo_total >= 0"
+   ]
+  },
+  {
+   "name": "situaciones_deudor",
+   "ss": "SS-06",
+   "clase": "SituacionDeudor",
+   "desc": "Clasificación de cada deudor con financiaciones vigentes al cierre del período informado (RN-84).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "regimen_informativo_id",
+     "INT",
+     "No",
+     "FK",
+     "→ regimenes_informativos."
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "→ clientes."
+    ],
+    [
+     "cuit_cuil",
+     "CHAR(11)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "denominacion",
+     "NVARCHAR(200)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "dias_atraso",
+     "INT",
+     "No",
+     "",
+     "Atraso de la obligación más atrasada al cierre."
+    ],
+    [
+     "situacion",
+     "TINYINT",
+     "No",
+     "",
+     "1 hasta 31 días, 2 hasta 90, 3 hasta 180, 4 hasta 365 y 5 más de 365 (RN-84)."
+    ],
+    [
+     "saldo",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     "Saldo de sus financiaciones vigentes."
+    ],
+    [
+     "creditos",
+     "SMALLINT",
+     "No",
+     "",
+     "Cantidad de créditos vigentes."
+    ]
+   ],
+   "extra": [
+    "UQ_situaciones_deudor: única (regimen_informativo_id, cliente_id)",
+    "CK_situaciones_deudor_situacion: situacion BETWEEN 1 AND 5",
+    "CK_situaciones_deudor_atraso: dias_atraso >= 0"
+   ]
+  },
+  {
+   "name": "campanas",
+   "ss": "SS-08",
+   "clase": "Campaña",
+   "desc": "Campañas crediticias; como máximo una activa (RN-66), garantizado por un índice único filtrado.",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "numero",
+     "INT",
+     "No",
+     "UQ",
+     ""
+    ],
+    [
+     "proyeccion_fondos_id",
+     "INT",
+     "No",
+     "FK",
+     "Proyección que la activó. → proyecciones_fondos."
+    ],
+    [
+     "version_condiciones_id",
+     "INT",
+     "No",
+     "FK",
+     "Condiciones de la línea ofrecida. → versiones_condiciones."
+    ],
+    [
+     "version_parametros_id",
+     "INT",
+     "No",
+     "FK",
+     "Parámetros de campaña aplicados. → versiones_parametros."
+    ],
+    [
+     "activacion",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "vence",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Fin de la vigencia configurada."
+    ],
+    [
+     "fecha_cierre",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "causa_cierre",
+     "VARCHAR(15)",
+     "Sí",
+     "",
+     "Valor de CausaCierre (4.1.1)."
+    ],
+    [
+     "capital_asignado",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "capital_comprometido",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoCampana (4.1.1)."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ]
+   ],
+   "extra": [
+    "UQ_campanas_activa: única (estado) cuando estado = 'Activa'",
+    "CK_campanas_capital: capital_asignado > 0 AND capital_comprometido BETWEEN 0 AND capital_asignado",
+    "CK_campanas_cierre: (estado = 'Activa' AND fecha_cierre IS NULL) OR (estado = 'Finalizada' AND fecha_cierre IS NOT NULL AND causa_cierre IS NOT NULL)"
+   ]
+  },
+  {
+   "name": "ofertas",
+   "ss": "SS-08",
+   "clase": "Oferta",
+   "desc": "Propuestas de financiación dirigidas a un cliente dentro de una campaña (RN-42).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "campana_id",
+     "INT",
+     "No",
+     "FK",
+     "→ campanas."
+    ],
+    [
+     "cliente_id",
+     "INT",
+     "No",
+     "FK",
+     "→ clientes."
+    ],
+    [
+     "importe_maximo",
+     "DECIMAL(19,2)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cantidad_cuotas",
+     "SMALLINT",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "tna",
+     "DECIMAL(18,12)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "tea",
+     "DECIMAL(18,12)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "cftea",
+     "DECIMAL(18,12)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "vence",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "No supera el cierre de la campaña."
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoOferta (4.1.1)."
+    ],
+    [
+     "fecha_respuesta",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "solicitud_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Solicitud originada por la aceptación; como máximo una (RN-42). → solicitudes_credito."
+    ],
+    [
+     "version_fila",
+     "INT",
+     "No",
+     "",
+     "Versión de la fila para control de concurrencia optimista (RNF-06, RN-24)."
+    ]
+   ],
+   "extra": [
+    "UQ_ofertas_cliente: única (campana_id, cliente_id)",
+    "UQ_ofertas_solicitud: única (solicitud_id) cuando solicitud_id IS NOT NULL",
+    "CK_ofertas_respuesta: estado NOT IN ('Aceptada', 'Rechazada') OR fecha_respuesta IS NOT NULL",
+    "CK_ofertas_aceptada: estado <> 'Aceptada' OR solicitud_id IS NOT NULL"
+   ]
+  },
+  {
+   "name": "copias_seguridad",
+   "ss": "SS-11",
+   "clase": "CopiaSeguridad",
+   "desc": "Respaldos de la base de datos y de los adjuntos, cifrados y con código de verificación (RNF-13, D-45). El panel solicita la copia y el contenedor de procesos la genera.",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "archivo",
+     "VARCHAR(260)",
+     "No",
+     "UQ",
+     "Nombre del archivo cifrado en el volumen de copias."
+    ],
+    [
+     "fecha_generacion",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     "Instante de la solicitud o del inicio de la copia automática."
+    ],
+    [
+     "tamano_bytes",
+     "BIGINT",
+     "Sí",
+     "",
+     ""
+    ],
+    [
+     "origen",
+     "VARCHAR(20)",
+     "No",
+     "",
+     "Valor de OrigenCopia (4.1.1)."
+    ],
+    [
+     "hash_verificacion",
+     "CHAR(64)",
+     "Sí",
+     "",
+     "SHA-256 del archivo cifrado."
+    ],
+    [
+     "estado",
+     "VARCHAR(10)",
+     "No",
+     "",
+     "Valor de EstadoCopia (4.1.1)."
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Administrador; nulo en la copia automática. → usuarios_internos."
+    ],
+    [
+     "descripcion",
+     "NVARCHAR(300)",
+     "Sí",
+     "",
+     "Descripción ingresada por el Administrador (CU-61 paso 3)."
+    ],
+    [
+     "responsable",
+     "NVARCHAR(150)",
+     "Sí",
+     "",
+     "Nombre del Administrador o del proceso, conservado aunque se restaure una copia anterior a su alta."
+    ],
+    [
+     "incluye_adjuntos",
+     "BIT",
+     "No",
+     "",
+     "La copia contiene los archivos del legajo."
+    ],
+    [
+     "fecha_fin",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     "Fin de la generación, exitosa o fallida."
+    ],
+    [
+     "detalle",
+     "NVARCHAR(1000)",
+     "Sí",
+     "",
+     "Causa de la falla o de la corrupción."
+    ]
+   ],
+   "extra": []
+  },
+  {
+   "name": "restauraciones",
+   "ss": "SS-11",
+   "clase": "Restauracion",
+   "desc": "Restauraciones de una copia. Se registran al finalizar, en la base ya restaurada, y además en el registro técnico del servidor (RN-45).",
+   "cols": [
+    [
+     "id",
+     "INT IDENTITY",
+     "No",
+     "PK",
+     "Identificador interno."
+    ],
+    [
+     "copia_seguridad_id",
+     "INT",
+     "No",
+     "FK",
+     "→ copias_seguridad."
+    ],
+    [
+     "fecha",
+     "DATETIMEOFFSET(3)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "resultado",
+     "NVARCHAR(300)",
+     "No",
+     "",
+     ""
+    ],
+    [
+     "usuario_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Administrador que la pidió; nulo si su cuenta no existía en la copia restaurada. → usuarios_internos."
+    ],
+    [
+     "responsable",
+     "NVARCHAR(150)",
+     "Sí",
+     "",
+     "Nombre del Administrador que la pidió."
+    ],
+    [
+     "copia_previa_id",
+     "INT",
+     "Sí",
+     "FK",
+     "Copia del estado anterior generada antes de restaurar (CU-63 paso 7). → copias_seguridad."
+    ],
+    [
+     "inicio",
+     "DATETIMEOFFSET(3)",
+     "Sí",
+     "",
+     "Inicio del proceso de restauración."
+    ],
+    [
+     "exitosa",
+     "BIT",
+     "No",
+     "",
+     ""
+    ]
+   ],
+   "extra": []
+  }
+ ],
+ "deps": {
+  "SS-02": [
+   "SS-01",
+   "SS-10"
+  ],
+  "SS-03": [
+   "SS-10"
+  ],
+  "SS-04": [
+   "SS-01",
+   "SS-02",
+   "SS-03",
+   "SS-05",
+   "SS-06",
+   "SS-10"
+  ],
+  "SS-05": [
+   "SS-01",
+   "SS-02",
+   "SS-06",
+   "SS-10"
+  ],
+  "SS-06": [
+   "SS-01",
+   "SS-02",
+   "SS-03",
+   "SS-05",
+   "SS-10"
+  ],
+  "SS-08": [
+   "SS-02",
+   "SS-03",
+   "SS-04",
+   "SS-05",
+   "SS-10"
+  ],
+  "SS-11": [
+   "SS-01"
+  ]
+ }
+}

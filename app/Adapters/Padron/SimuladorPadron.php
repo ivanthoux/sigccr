@@ -16,7 +16,7 @@ use App\Adapters\ServicioNoDisponibleException;
  */
 final class SimuladorPadron implements PadronInterface
 {
-    /** @var array<string, string> CUIT o CUIL => denominación */
+    /** @var array<int, string> CUIT o CUIL => denominación (PHP convierte las claves numéricas en enteros) */
     public const CONOCIDOS = [
         '27394445520' => 'DÍAZ MARTINA',
         '27394445660' => 'DÍAZ MARTINA',

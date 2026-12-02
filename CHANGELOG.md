@@ -4,6 +4,29 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+## [1.0.1] - 2026-12-01
+
+Mejoras posteriores a la entrega (K01 a K08 del tablero): verificación continua, pruebas automáticas del despliegue y documentación del repositorio. El comportamiento del sistema no cambia.
+
+### Agregado
+- Flujo **Calidad nocturna** (`nocturna.yml`, K01 y K04): todas las noches sobre `develop`, la batería de punta a punta y la cobertura global de líneas de `app/` con los tres niveles, con un mínimo del 88 % (medida el 01/12: 89,3 %). Envía la cobertura a SonarCloud si existe el secreto `SONAR_TOKEN`.
+- Flujo **Despliegue** (`despliegue.yml` y `tests/despliegue/`, K02 y K03): instalación limpia en modo producción, la lista de comprobación del manual técnico 5.3, y la actualización desde la última versión publicada con datos y copia previa, con su vuelta atrás.
+- Generadores del Trabajo Final, del diccionario de datos y del manual de usuario en `docs/entregables/` (K07).
+- Decisión D-66: verificación continua después de la entrega.
+
+### Cambiado
+- PHPStan nivel 6 obligatorio en el CI y extendido a `app/Controllers` y `app/Helpers`, sin hallazgos (K05).
+- README de la versión 1.0.0 (K06).
+
+### Corregido
+- Manual técnico 5.2: faltaba `composer install` al actualizar, y la versión nueva seguía con las dependencias de la anterior.
+- `docker/nginx/generar-certificado.sh` fallaba en un clon nuevo porque la carpeta `certs` no existe: ahora la crea.
+- Los seeders de demostración y de la presentación se indican con `-u www-data`: ejecutados como root dejaban `writable/legajos` sin permiso para la copia de seguridad siguiente.
+
+### Seguridad
+- `develop` pasa a CodeIgniter 4.7.6, que corrige cuatro avisos publicados el 01/11/2026 (inyección SQL con marcadores con nombre dentro de valores ya escapados, recorrido de rutas en `sanitize_filename()` y en el borrado de la caché de archivos, y omisión de la protección de asignación masiva en `Model::replace()`). La versión 1.0.0 ya la tenía: Dependabot la había llevado a `main` el 25/11 (#220). Desde ahora Dependabot abre sus *pull request* contra `develop`, para que las dos ramas no se separen.
+- Análisis de SonarCloud desde el CI (`sonar-project.properties` y el trabajo *SonarCloud desde el CI*), que se activa con el secreto `SONAR_TOKEN`.
+
 ## [1.0.0] - 2026-11-30
 
 Entrega final del Trabajo Final. Cierre de la fase de Transición: los 108 casos de uso de los once subsistemas, verificados con las pruebas automáticas (cobertura de líneas del 89,1 %), la batería de punta a punta (254 de 254), las pruebas de rendimiento, usabilidad y seguridad, y un despliegue de prueba en un servidor limpio siguiendo el manual técnico.
@@ -480,7 +503,8 @@ Hito Fin de Elaboración: arquitectura ejecutable verificada (2.2.2 del document
 - La cobertura de RNF-15 se mide sobre el motor financiero; los servicios se miden con las pruebas de integración.
 - `inicializar.sh` detecta las excepciones de spark aunque termine con código 0 y mide la cobertura.
 
-[Sin publicar]: https://github.com/ivanthoux/sigccr/compare/v1.0.0...develop
+[Sin publicar]: https://github.com/ivanthoux/sigccr/compare/v1.0.1...develop
+[1.0.1]: https://github.com/ivanthoux/sigccr/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ivanthoux/sigccr/compare/v0.7.0...v1.0.0
 [0.7.0]: https://github.com/ivanthoux/sigccr/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/ivanthoux/sigccr/compare/v0.5.0...v0.6.0

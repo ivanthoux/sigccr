@@ -25,7 +25,7 @@ use RuntimeException;
  * vencimientos corridos para que cada uno tenga un atraso distinto (al día, dentro de la tolerancia de 3 días, recién
  * exigible, 5, 15, 45, 75 y 130 días). Solo para demostraciones y revisiones; no se ejecuta en la instalación.
  *
- *   docker compose exec -e SIGCCR_DB_GRUPO=migraciones app php spark db:seed DemostracionSeeder
+ *   docker compose exec -u www-data -e SIGCCR_DB_GRUPO=migraciones app php spark db:seed DemostracionSeeder
  *
  * Cada crédito recorre el circuito real con los servicios del sistema (alta del cliente con su legajo, simulación,
  * solicitud, verificación, evaluación, confirmación de la alternativa pedida, constancia del contrato y liquidación por
@@ -63,7 +63,7 @@ class DemostracionSeeder extends Seeder
     public function run(): void
     {
         if (getenv('SIGCCR_DB_GRUPO') !== 'migraciones') {
-            CLI::error('Ejecutar con el grupo de migraciones: docker compose exec -e SIGCCR_DB_GRUPO=migraciones app php spark db:seed DemostracionSeeder');
+            CLI::error('Ejecutar con el grupo de migraciones: docker compose exec -u www-data -e SIGCCR_DB_GRUPO=migraciones app php spark db:seed DemostracionSeeder');
 
             return;
         }
