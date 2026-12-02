@@ -6,6 +6,7 @@ namespace Tests\Feature\Usuarios;
 
 use App\Exceptions\ConflictoConcurrenciaException;
 use App\Services\Usuarios\UsuarioService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\ClasesDeDatos;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\Fabrica;
@@ -31,9 +32,9 @@ final class OperacionesUsuarioTest extends IntegracionTestCase
     }
 
     /**
-     * @dataProvider casosModificar
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casosModificar')]
     public function testModificarCampoConCadaClaseDeDato(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->comoRol('Administrador');
@@ -129,9 +130,9 @@ final class OperacionesUsuarioTest extends IntegracionTestCase
     /**
      * MOT-01 a MOT-03 al desactivar: un motivo válido desactiva (baja lógica) y queda en la auditoría.
      *
-     * @dataProvider casosMotivo
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casosMotivo')]
     public function testDesactivarConCadaClaseDeMotivo(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->comoRol('Administrador');
@@ -218,9 +219,9 @@ final class OperacionesUsuarioTest extends IntegracionTestCase
     /**
      * Un Cajero sin jornada ni caja asignada pasa a otro rol; su sesión anterior deja de ser válida (RN-06).
      *
-     * @dataProvider casosRol
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casosRol')]
     public function testAsignarRolConCadaClaseDeDato(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->comoRol('Administrador');

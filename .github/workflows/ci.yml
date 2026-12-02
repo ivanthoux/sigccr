@@ -153,6 +153,10 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16  # v8.5.1
         env:
           GITHUB_TOKEN: ${{ github.token }}
+        with:
+          # Sin informe de cobertura, la condición de cobertura del código nuevo no se evalúa en vez de dar 0 %: la
+          # cobertura la controla la Calidad nocturna sobre develop (mínimo 88 % de app/ con los tres niveles)
+          args: -Dsonar.coverage.exclusions=**
       - name: Sin SONAR_TOKEN
         if: env.SONAR_TOKEN == ''
         run: echo "No existe el secreto SONAR_TOKEN; el pull request lo analiza el análisis automático de SonarCloud."

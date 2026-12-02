@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Cajas;
 
 use CodeIgniter\I18n\Time;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\Fabrica;
 use Tests\Support\Feature\IntegracionTestCase;
@@ -78,9 +79,9 @@ final class CajasTest extends IntegracionTestCase
     /**
      * IN-25: alta de caja con cada campo y cada clase de dato.
      *
-     * @dataProvider casos
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casos')]
     public function testRegistrarCampoConCadaClaseDeDato(string $campo, mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->comoRol('Gerente');
@@ -249,9 +250,8 @@ final class CajasTest extends IntegracionTestCase
     /**
      * IN-28: cierre con la conciliación de cada medio (CU-36, RN-32). La jornada no tiene cobros: lo acreditado es la
      * diferencia.
-     *
-     * @dataProvider casosCierre
      */
+    #[DataProvider('casosCierre')]
     public function testCierreConCadaClaseDeDato(mixed $acreditado, mixed $explicacion, ?string $campo, ?string $mensaje): void
     {
         $cajero = $this->comoRol('Cajero');

@@ -115,7 +115,8 @@ paso "Pruebas unitarias (finanzas, seguridad, validación)" no composer test:uni
 
 titulo "10. Cobertura de líneas del motor financiero (mínimo 90 %, RNF-15)"
 if paso "Ejecución de la cobertura" no composer cobertura; then
-    lineas="$(grep -m1 -E '^[[:space:]]*Lines:' "$LOG" | grep -oE '[0-9]+(\.[0-9]+)?' | head -n 1)"
+    # PHPUnit 12 colorea el resumen: se quitan las secuencias ANSI antes de buscar la línea «Lines:».
+    lineas="$(sed 's/\x1b\[[0-9;]*m//g' "$LOG" | grep -m1 -E '^[[:space:]]*Lines:' | grep -oE '[0-9]+(\.[0-9]+)?' | head -n 1)"
     if [[ -n "$lineas" ]] && awk -v l="$lineas" 'BEGIN { exit !(l >= 90) }'; then ok "Cobertura $lineas %"
     else echo "Cobertura de líneas: ${lineas:-sin dato}" | tee -a "$LOG"; falla "Cobertura ${lineas:-sin dato} % (mínimo 90 %)"; fi
 fi

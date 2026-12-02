@@ -9,6 +9,7 @@ use App\Services\Solicitudes\ContratoService;
 use App\Services\Solicitudes\LiquidacionService;
 use App\Services\Solicitudes\SolicitudService;
 use CodeIgniter\I18n\Time;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Feature\Esperado;
 use Tests\Support\Feature\Fabrica;
 use Tests\Support\Feature\IntegracionTestCase;
@@ -233,9 +234,9 @@ final class SolicitudesTest extends IntegracionTestCase
     /**
      * IN-37: resultados aceptados; lo ingresado se guarda completo en la revisión.
      *
-     * @dataProvider casosVerificar
      * @param array<string, string> $extra
      */
+    #[DataProvider('casosVerificar')]
     public function testVerificarAceptados(string $resultado, array $extra, string $revision): void
     {
         $this->comoRol('AnalistaCredito');
@@ -370,9 +371,9 @@ final class SolicitudesTest extends IntegracionTestCase
     /**
      * IN-39: la contingencia registrada pasa la solicitud a resolución con lo ingresado completo.
      *
-     * @dataProvider casosContingencia
      * @param array<string, mixed> $cambios
      */
+    #[DataProvider('casosContingencia')]
     public function testContingenciaAceptada(array $cambios): void
     {
         $this->comoRol('AnalistaCredito');
@@ -485,9 +486,9 @@ final class SolicitudesTest extends IntegracionTestCase
     /**
      * IN-41: decisiones aceptadas; el fundamento se guarda completo en la resolución.
      *
-     * @dataProvider casosResolver
      * @param array<string, string> $datos
      */
+    #[DataProvider('casosResolver')]
     public function testResolverAceptado(array $datos, string $estado): void
     {
         $this->comoRol('Gerente');
@@ -518,9 +519,9 @@ final class SolicitudesTest extends IntegracionTestCase
     /**
      * IN-42: motivo de la cancelación con cada clase de dato.
      *
-     * @dataProvider casosCancelar
      * @param array<string, mixed> $otros
      */
+    #[DataProvider('casosCancelar')]
     public function testCancelarConCadaClaseDeMotivo(mixed $valor, Esperado $esperado, array $otros): void
     {
         $this->comoRol('AnalistaCredito');
