@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+### Agregado
+- Pruebas de contrato de los adaptadores (K11): la Central de Deudores del BCRA (información crediticia y padrón) con peticiones HTTP reales contra un doble que responde las respuestas grabadas del catálogo del BCRA, y el envío por SMTP de la cola de comunicaciones contra Mailpit, que el CI levanta en las pruebas de integración.
+
 ## [1.0.1] - 2026-12-01
 
 Mejoras posteriores a la entrega (K01 a K08 del tablero): verificación continua, pruebas automáticas del despliegue y documentación del repositorio. El comportamiento del sistema no cambia.
