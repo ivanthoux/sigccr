@@ -7,6 +7,7 @@ namespace Tests\Feature\Comunicaciones;
 use App\Adapters\Comunicaciones\ComunicacionesInterface;
 use App\Services\Acceso\AutorizacionService;
 use App\Services\Comunes\ComunicacionService;
+use Config\Services;
 use Tests\Support\Feature\IntegracionTestCase;
 
 /**
@@ -61,7 +62,7 @@ final class SmtpMailpitTest extends IntegracionTestCase
     /** @return array<string, mixed> */
     private function api(string $ruta): array
     {
-        $r = service('curlrequest', ['timeout' => 5, 'http_errors' => false], null, false)->get($this->mailpit() . $ruta, ['headers' => ['Accept' => 'application/json']]);
+        $r = Services::curlrequest(['timeout' => 5, 'http_errors' => false], null, null, false)->get($this->mailpit() . $ruta, ['headers' => ['Accept' => 'application/json']]);
         $this->assertSame(200, $r->getStatusCode(), "Mailpit {$ruta}");
 
         return (array) json_decode((string) $r->getBody(), true);

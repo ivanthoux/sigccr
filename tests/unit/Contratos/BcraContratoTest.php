@@ -8,6 +8,7 @@ use App\Adapters\InformacionCrediticia\BcraInformacionCrediticia;
 use App\Adapters\Padron\BcraPadron;
 use App\Adapters\ServicioNoDisponibleException;
 use CodeIgniter\Test\CIUnitTestCase;
+use Config\Services;
 use Tests\Support\Contratos\ServidorBcra;
 
 /**
@@ -66,7 +67,7 @@ final class BcraContratoTest extends CIUnitTestCase
     /** El doble responde por HTTP con el mismo cliente que usan los adaptadores (si falla, el resto no es concluyente). */
     public function testElDobleRespondePorHttp(): void
     {
-        $r = service('curlrequest', ['timeout' => 5, 'connect_timeout' => 5, 'http_errors' => false, 'verify' => true], null, false)
+        $r = Services::curlrequest(['timeout' => 5, 'connect_timeout' => 5, 'http_errors' => false, 'verify' => true], null, null, false)
             ->get($this->servidor()->url() . '/Deudas/27111111112', ['headers' => ['Accept' => 'application/json']]);
         $this->assertSame(404, $r->getStatusCode());
         $this->assertStringContainsString('No se encontró datos para la identificación ingresada.', (string) $r->getBody());

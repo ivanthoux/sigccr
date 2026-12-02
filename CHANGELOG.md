@@ -4,6 +4,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+### Corregido
+- Los adaptadores reales de la Central de Deudores del BCRA (información crediticia y padrón) no llegaban a consultar: `service('curlrequest', …, null, false)` pasaba `false` como configuración de la aplicación y CodeIgniter lanzaba un error de tipo, que el adaptador informaba como «sin respuesta del servicio». Lo detectaron las pruebas de contrato de K11; ahora crean su cliente con `Services::curlrequest(…, null, null, false)`.
+
 ### Agregado
 - Pruebas de contrato de los adaptadores (K11): la Central de Deudores del BCRA (información crediticia y padrón) con peticiones HTTP reales contra un doble que responde las respuestas grabadas del catálogo del BCRA, y el envío por SMTP de la cola de comunicaciones contra Mailpit, que el CI levanta en las pruebas de integración.
 

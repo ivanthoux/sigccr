@@ -6,6 +6,7 @@ namespace App\Adapters\Padron;
 
 use App\Adapters\InformacionCrediticia\BcraInformacionCrediticia;
 use App\Adapters\ServicioNoDisponibleException;
+use Config\Services;
 use Throwable;
 
 /**
@@ -61,9 +62,10 @@ final class BcraPadron implements PadronInterface
     /** @return array{status: int, body: string} */
     private function clienteHttp(string $url): array
     {
-        $r = service('curlrequest', [
+        // Instancia propia, no compartida: service('curlrequest', …, false) pasaba false como configuración (K11)
+        $r = Services::curlrequest([
             'timeout' => $this->tiempoEspera, 'connect_timeout' => $this->tiempoEspera, 'http_errors' => false, 'verify' => true,
-        ], null, false)->get($url, ['headers' => ['Accept' => 'application/json']]);
+        ], null, null, false)->get($url, ['headers' => ['Accept' => 'application/json']]);
 
         return ['status' => $r->getStatusCode(), 'body' => (string) $r->getBody()];
     }
