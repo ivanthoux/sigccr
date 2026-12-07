@@ -16,7 +16,7 @@
         "fakerphp/faker": "^1.23",
         "mikey179/vfsstream": "^1.6",
         "phpstan/phpstan": "^2.0",
-        "phpunit/phpunit": "^12.5",
+        "phpunit/phpunit": "^13.5",
         "squizlabs/php_codesniffer": "^4.0"
     },
     "autoload": {
