@@ -6,7 +6,7 @@
     "test": "playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
-    "mssql": "12.8.2"
+    "@playwright/test": "1.65.2",
+    "mssql": "12.8.4"
   }
 }
